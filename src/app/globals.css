@@ -5214,3 +5214,13 @@ html {
   align-items: center;
   justify-content: center;
 }
+
+/* 푸터 바로가기 — 가장 짧은 '공간'(2자)도 44px 터치 폭 확보 */
+.foot-links {
+  gap: 2px 10px;
+}
+.foot-links a {
+  min-width: 44px;
+  padding: 0 10px;
+  justify-content: center;
+}
