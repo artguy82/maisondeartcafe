@@ -119,7 +119,12 @@ export function AiAssistantPanel({ onUseInNewMenu, showToast }: AiAssistantPanel
         message?: string;
       };
       if (!res.ok) {
-        if (data.code === 'GEMINI_API_KEY_NOT_CONFIGURED') {
+        if (data.code === 'AI_API_KEY_NOT_CONFIGURED') {
+          setInfo(
+            data.message ??
+              '무료 AI API 키가 아직 설정되지 않았어요. .env.local 또는 Vercel 환경변수에 Gemini · Groq · OpenRouter 키 중 하나를 추가하면 사용할 수 있습니다.',
+          );
+        } else if (data.code === 'GEMINI_API_KEY_NOT_CONFIGURED') {
           setInfo(
             data.message ??
               'GEMINI_API_KEY가 아직 설정되지 않았어요. .env.local 또는 Vercel 환경변수에 무료 Gemini API 키를 추가하면 사용할 수 있습니다.',
@@ -168,7 +173,7 @@ export function AiAssistantPanel({ onUseInNewMenu, showToast }: AiAssistantPanel
         <div className="min-w-0">
           <h2 className="m-0 mb-1.5 text-[1.0625rem] font-bold tracking-[-0.01em] text-ink">
             AI 운영 도우미{' '}
-            <span className="font-semibold text-muted">(선택 · 무료 Gemini API)</span>
+            <span className="font-semibold text-muted">(선택 · 무료 Gemini · Groq · OpenRouter API)</span>
           </h2>
           <p className="m-0 max-w-[62ch] text-[0.87rem] leading-[1.65] text-ink2">
             브런치 메뉴 설명, 영어 번역, 카페 공지 문구를 AI가 초안으로 만들어 드려요. 마음에 드는
@@ -353,7 +358,7 @@ export function AiAssistantPanel({ onUseInNewMenu, showToast }: AiAssistantPanel
 
       <p className="m-0 text-[0.78rem] leading-[1.6] text-muted">
         AI 결과는 초안이에요. 가격·재료·일정처럼 중요한 내용은 꼭 사장님이 한 번 더 확인한 뒤
-        저장해 주세요. GEMINI_API_KEY가 없어도 메뉴·사이트 정보 관리는 모두 무료로 사용할 수
+        저장해 주세요. AI API 키가 없어도 메뉴·사이트 정보 관리는 모두 무료로 사용할 수
         있습니다.
       </p>
     </div>

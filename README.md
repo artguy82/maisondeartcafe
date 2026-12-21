@@ -163,6 +163,8 @@ npm run dev                    # http://localhost:3000 · 관리자 http://local
 | `GEMINI_MODEL` | 선택 | 사용할 Gemini 모델 (기본 `gemini-3.5-flash-lite`) |
 | `GROQ_API_KEY` | 선택 | Groq API 키 — `provider: 'groq'` 요청이나 리뷰 요약 모드에서 사용, 없으면 Gemini로 자동 대체 |
 | `GROQ_MODEL` | 선택 | 사용할 Groq 모델 (기본 `qwen/qwen3.8-27b`) |
+| `OPENROUTER_API_KEY` | 선택 | OpenRouter API 키 — `provider: 'openrouter'` 요청(또는 Gemini·Groq 키가 없을 때 자동 대체)으로 무료 모델 사용, 서버 라우트에서만 읽음 |
+| `OPENROUTER_MODEL` | 선택 | OpenRouter 기본 자동 모델 (기본 `openrouter/free`). 요청에서 `model` 로 `openrouter/free` · `nvidia/nemotron-3.5-super-vl:free`(비전·디자인 검수) · `nvidia/nemotron-3.5-lightning:free`(빠른 텍스트) 선택 가능 |
 
 * `NEXT_PUBLIC_` 접두사가 붙은 값은 브라우저에 노출됩니다. **anon 키만** 넣습니다.
 * **`SUPABASE_SERVICE_ROLE_KEY`는 어디에도 넣지 마세요.** 이 사이트는 사용하지 않습니다.
@@ -179,7 +181,7 @@ npm run dev                    # http://localhost:3000 · 관리자 http://local
 | 관리자 로그인 | `src/components/AdminClient.tsx` | `supabase.auth.signInWithOtp` 매직링크, `getUser()` + `onAuthStateChange` 세션 감지, 로그아웃 |
 | 메뉴 CRUD | `src/components/AdminClient.tsx`, `MenuEditorSheet.tsx` | 추가·수정·노출 ON/OFF 토글·삭제(2단계 인라인 확인), 카테고리 필터, 하단 시트 편집기, `sort_order` 자동/직접 지정, 수정 저장 시 `is_sample = false` |
 | 사이트 정보 편집 | `src/components/SettingsPanel.tsx` | `site_settings` 1번 행(`brand_name`·`address`·`hours_*`·`closed_day`·`parking`·`drawing_note`·`naver_booking_url`·`contact_phone`) 수정 |
-| AI 운영 도우미 | `src/components/AiAssistantPanel.tsx`, `src/app/api/agent/route.ts` | 메뉴 설명 / 영어 번역 / 공지 문구 초안 생성(기본 Gemini `gemini-3.5-flash-lite`), `GROQ_API_KEY` 가 있으면 `provider: 'groq'` 또는 `review_summary` 모드로 Groq(`qwen/qwen3.8-27b`) 사용·자동 대체. 결과 복사·새 메뉴에 넣기. 키 미설정 시 안내 메시지 |
+| AI 운영 도우미 | `src/components/AiAssistantPanel.tsx`, `src/app/api/agent/route.ts` | 메뉴 설명 / 영어 번역 / 공지 문구 초안 생성(기본 Gemini `gemini-3.5-flash-lite`), `GROQ_API_KEY` 가 있으면 `provider: 'groq'` 또는 `review_summary` 모드로 Groq(`qwen/qwen3.8-27b`), `OPENROUTER_API_KEY` 가 있으면 `provider: 'openrouter'`(또는 키가 없을 때 자동 대체)로 무료 OpenRouter(`openrouter/free` · `nvidia/nemotron-3.5-super-vl:free` 비전 · `nvidia/nemotron-3.5-lightning:free` 빠른 텍스트) 사용. 결과 복사·새 메뉴에 넣기. 키 미설정 시 안내 메시지 |
 | Supabase 클라이언트 | `src/lib/supabase.ts` | 환경변수 없으면 `null`로 안전하게 동작(`isSupabaseConfigured`) |
 | 시드·그룹·갤러리 상수 | `src/lib/seed.ts`, `src/lib/types.ts` | SQL 시드 79건·기본 설정과 동일, 그룹 키·표기 순서, 매장·메뉴판·드로잉·전시·이벤트·단체 사진 목록 |
 | 보조 유틸 | `src/lib/format.ts`, `src/lib/clipboard.ts` | 오류 메시지 한국어 변환, 주소 복사 폴백 |
@@ -195,12 +197,13 @@ npm run dev                    # http://localhost:3000 · 관리자 http://local
 1. <https://aistudio.google.com/apikey> 에서 무료 Gemini API 키를 발급받습니다.
 2. `.env.local`(로컬) 또는 Vercel 환경변수에 `GEMINI_API_KEY` 를 넣습니다. (모델을 바꾸려면 `GEMINI_MODEL`, 기본 `gemini-3.5-flash-lite` — `gemini-2.5-flash` 는 신규 사용자에게 404를 반환하므로 사용하지 않습니다.)
    * (선택) <https://console.groq.com/keys> 에서 무료 Groq API 키를 받아 `GROQ_API_KEY` 도 넣으면 `provider: 'groq'` 또는 `review_summary` 모드에서 `qwen/qwen3.8-27b` 을 사용합니다. Groq 키가 없으면 자동으로 Gemini로 대체됩니다.
+   * (선택) <https://openrouter.ai/keys> 에서 무료 OpenRouter API 키를 받아 `OPENROUTER_API_KEY` 도 넣으면 `provider: 'openrouter'` 로 무료 모델을 사용합니다. 기본 `openrouter/free`(자동 라우팅), `nvidia/nemotron-3.5-super-vl:free`(비전·디자인 검수), `nvidia/nemotron-3.5-lightning:free`(빠른 텍스트 — 공지·리뷰 요약 자동 선택). OpenRouter 키가 없으면 Gemini·Groq로 자동 대체됩니다.
 3. `/admin` → **AI 운영 도우미** 탭에서 모드를 고르고 내용을 입력 → **AI로 생성하기**.
    * **메뉴 설명**: 메뉴 이름 + 재료·특징 메모 → 1~2문장 소개
    * **영어 번역**: 한국어 메뉴 이름·설명 → 영어 메뉴명·설명
    * **공지 문구**: 전할 내용 → 카페 공지·SNS 문구
 4. 결과는 **복사**하거나 **새 메뉴에 이 내용 넣기**로 편집 시트에 바로 채울 수 있습니다.
-* `GEMINI_API_KEY` · `GROQ_API_KEY` 는 서버 라우트(`POST /api/agent`)에서만 쓰이고 브라우저에 내려가지 않습니다. 요청에 `provider: 'gemini' | 'groq'` 를 넣어 선택할 수 있고, 고른 쪽 키가 없으면 사용 가능한 다른 쪽으로 자동 대체됩니다. 키가 없거나 무료 한도에 도달하면 관리자 화면에 안내 메시지만 표시되고, 메뉴·사이트 정보 관리에는 영향이 없습니다.
+* `GEMINI_API_KEY` · `GROQ_API_KEY` · `OPENROUTER_API_KEY` 는 서버 라우트(`POST /api/agent`)에서만 쓰이고 브라우저에 내려가지 않습니다. 요청에 `provider: 'gemini' | 'groq' | 'openrouter'` 를 넣어 선택할 수 있고, 고른 쪽 키가 없으면 사용 가능한 다른 쪽으로 자동 대체됩니다(`fallback: true` 응답). 키가 하나도 없거나 무료 한도에 도달하면 관리자 화면에 안내 메시지만 표시되고, 메뉴·사이트 정보 관리에는 영향이 없습니다.
 * AI가 만든 문구는 초안이므로 가격·재료·일정은 저장 전에 꼭 확인해 주세요.
 
 ### 4-6. 검증 결과 (이 환경에서 실행)
