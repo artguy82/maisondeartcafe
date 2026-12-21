@@ -5162,3 +5162,32 @@ html {
     padding-bottom: clamp(28px, 4vw, 48px);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V5 · 3차 마이크로 — 최종 라이브 게이트(RV-01~03) 반영
+   · 모바일 히어로: 하단 CTA바(71px)에 스크롤 큐가 가리던 문제 수정 → 큐 숨김,
+     히어로 프레임을 상단바+CTA바 사이에 정확히 맞춤
+   · 메뉴 태그·가격 배지 패딩/크기 보정 · FAQ 답변 하단 호흡 확대
+   ══════════════════════════════════════════════════════════════════════════ */
+.tag-chip,
+.tag-chip.sm {
+  font-size: 13px;
+  padding: 5px 11px;
+}
+.menu-price {
+  padding: 5px 11px;
+}
+.faq-a {
+  padding: 2px 0 28px;
+}
+@media (max-width: 899px) {
+  .hero-frame {
+    min-height: clamp(540px, calc(100svh - var(--topbar-h) - 71px - env(safe-area-inset-bottom)), 760px);
+  }
+  .hero-scroll {
+    display: none;
+  }
+  .hero-content {
+    padding-bottom: clamp(78px, 12vh, 120px);
+  }
+}
