@@ -5191,3 +5191,26 @@ html {
     padding-bottom: clamp(78px, 12vh, 120px);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V5 · 4차 마이크로 — 최종 게이트 후 DOM 실측 기반 다듬기
+   ══════════════════════════════════════════════════════════════════════════ */
+.qf dd.qf-sub {
+  margin-top: 8px;
+}
+.drawing-panel .draw-head,
+.drawing-panel .draw-card,
+.drawing-panel .drawing-banner li,
+.drawing-panel .panel-cta {
+  border-color: rgba(245, 239, 227, 0.12);
+}
+.faq-item summary .glyph {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cta-bar {
+  padding-top: 12px;
+}
+.cta-bar .btn {
+  align-items: center;
+  justify-content: center;
+}
