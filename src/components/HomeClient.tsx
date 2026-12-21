@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/Icon';
 import { copyText, selectElementText } from '@/lib/clipboard';
 import {
@@ -132,11 +132,12 @@ function PhotoRail({
         <h3 className="rail-title">{heading}</h3>
         <p className="rail-hint">{hint}</p>
       </div>
-      <div className="photo-rail">
-        {photos.map((p) => (
+      <div className="photo-rail" data-drag-rail="">
+        {photos.map((p, idx) => (
           <figure
             key={p.src}
             className={`photo-card ${poster ? 'is-poster' : ''}`}
+            style={{ '--i': idx } as CSSProperties}
             role="button"
             tabIndex={0}
             aria-label={`${p.caption} 크게 보기`}
@@ -367,6 +368,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
   const mainRef = useRef<HTMLElement | null>(null);
   const progressRef = useRef<HTMLSpanElement | null>(null);
   const heroParallaxRef = useRef<HTMLDivElement | null>(null);
+  const heroAmbientRef = useRef<HTMLDivElement | null>(null);
+  const heroContentRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedRef = useRef(false);
 
   // V3 시안처럼 마지막으로 보던 탭을 같은 세션 동안 기억
@@ -422,6 +425,16 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
         const zoom = 1.06 + p * 0.05;
         const shift = p * 14;
         heroParallaxRef.current.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(${zoom.toFixed(4)})`;
+      }
+      if (!prefersReducedRef.current) {
+        // phantom.com 히어로처럼: 스크롤 진행도(p)에 따라 배경 오브는 늦게, 타이틀은 살짝 먼저 떠오릅니다.
+        const p = Math.min(1, Math.max(0, y / 900));
+        if (heroAmbientRef.current) {
+          heroAmbientRef.current.style.transform = `translate3d(0, ${(p * 38).toFixed(1)}px, 0)`;
+        }
+        if (heroContentRef.current) {
+          heroContentRef.current.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0)`;
+        }
       }
     };
     const onScroll = () => {
@@ -482,6 +495,93 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
       window.clearTimeout(fallback);
     };
   }, [items, activeCat, brunchFilter]);
+
+  // phantom.com식 드래그 캐러셀 — 데스크톱(마우스)에서 레일을 잡고 좌우로 끌어 넘깁니다.
+  // 터치 기기는 네이티브 관성 스크롤을 그대로 쓰고, 끌어서 이동한 뒤의 클릭은 상세보기 열림을 막습니다.
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root) return;
+    let fine = false;
+    try {
+      fine = window.matchMedia('(pointer: fine)').matches;
+    } catch {
+      fine = false;
+    }
+    if (!fine) return;
+    const rails = Array.from(root.querySelectorAll<HTMLElement>('[data-drag-rail]'));
+    const cleanups: (() => void)[] = [];
+    rails.forEach((rail) => {
+      let down = false;
+      let startX = 0;
+      let startLeft = 0;
+      let moved = 0;
+      const onDown = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true;
+        moved = 0;
+        startX = e.clientX;
+        startLeft = rail.scrollLeft;
+        rail.classList.add('is-dragging');
+      };
+      const onMove = (e: PointerEvent) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > moved) moved = Math.abs(dx);
+        if (Math.abs(dx) > 4) {
+          rail.scrollLeft = startLeft - dx;
+          e.preventDefault();
+        }
+      };
+      const onUp = () => {
+        if (!down) return;
+        down = false;
+        rail.classList.remove('is-dragging');
+      };
+      const onClickCapture = (e: MouseEvent) => {
+        if (moved > 8) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = 0;
+        }
+      };
+      rail.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      rail.addEventListener('click', onClickCapture, true);
+      cleanups.push(() => {
+        rail.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        rail.removeEventListener('click', onClickCapture, true);
+      });
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, [items, activeCat, brunchFilter]);
+
+  // phantom.com식 NavActiveIndicator — 현재 보고 있는 섹션의 내비 필에 활성 표시를 옮깁니다.
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+    const links = Array.from(document.querySelectorAll<HTMLElement>('a.nav-link[data-nav]'));
+    const targets = links
+      .map((link) => document.getElementById(link.dataset.nav || ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (targets.length === 0 || links.length === 0) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          const id = en.target.id;
+          links.forEach((link) => link.classList.toggle('is-current', link.dataset.nav === id));
+        });
+      },
+      { rootMargin: '-42% 0px -52% 0px', threshold: 0 },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
 
   const showToast = useCallback((message: string, ms = 2200) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -763,16 +863,16 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
             <span className="brand-sub">{settings.brand_name} · 부산 기장</span>
           </a>
           <div className="topbar-actions">
-            <a className="nav-link" href="#highlight">
+            <a className="nav-link" href="#highlight" data-nav="highlight">
               지금 진행 중
             </a>
-            <a className="nav-link" href="#explore">
+            <a className="nav-link" href="#explore" data-nav="explore">
               메뉴 · 체험
             </a>
-            <a className="nav-link" href="#events">
+            <a className="nav-link" href="#events" data-nav="events">
               전시 &amp; 이벤트
             </a>
-            <a className="nav-link" href="#visit">
+            <a className="nav-link" href="#visit" data-nav="visit">
               오시는 길
             </a>
             <Link
@@ -810,7 +910,19 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               />
             </div>
             <div className="hero-veil" aria-hidden="true" />
-            <div className="hero-content">
+            {/* phantom.com 히어로의 부유하는 빛 입자·차트 라인을 파스텔 아이보리 톤으로 옮긴 장식 레이어 */}
+            <div ref={heroAmbientRef} className="hero-ambient" aria-hidden="true">
+              <span className="hero-orb hero-orb-a" />
+              <span className="hero-orb hero-orb-b" />
+              <span className="hero-orb hero-orb-c" />
+              <svg className="hero-lineart" viewBox="0 0 520 220" fill="none" preserveAspectRatio="none">
+                <path
+                  pathLength={1}
+                  d="M2 192 C 68 192 86 62 150 62 S 228 152 296 122 S 372 20 436 44 S 492 92 518 22"
+                />
+              </svg>
+            </div>
+            <div ref={heroContentRef} className="hero-content">
               <p className="hero-wordmark">{brandEn} <span className="hero-wordmark-sep" aria-hidden="true">—</span> <span className="hero-wordmark-ko">{settings.brand_name}</span></p>
               <p className="hero-eyebrow">부산 기장 일광 · 브런치 &amp; 드로잉</p>
               <h1 id="heroTitle">
@@ -864,6 +976,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 </div>
                 <div
                   className="hl-rail"
+                  data-drag-rail=""
                   role="list"
                   aria-label="지금 진행 중인 전시와 이벤트"
                 >
@@ -874,6 +987,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                       href={`#ev-${it.id}`}
                       data-reveal
                       data-delay={80 + idx * 90}
+                      style={{ '--i': idx } as CSSProperties}
                       className={`hl-card ${it.image_url ? 'has-photo' : ''}`}
                       aria-haspopup="dialog"
                       aria-label={`${it.title} 상세 보기`}
@@ -1831,6 +1945,9 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               오늘, 당신의 일상에
               <br />
               초록과 예술을 더해보세요.
+              <span className="inline-glyph" aria-hidden="true">
+                <Icon name="sparkles" />
+              </span>
             </h2>
             <div className="closing-actions">
               <BookingCta

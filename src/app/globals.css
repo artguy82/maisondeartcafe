@@ -5457,3 +5457,313 @@ html.modal-open body {
     transition: none !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PHANTOM MOTION — phantom.com 모션·인터랙션 분석(2026-12-21) 응용 레이어
+   · 참고 수치: 전역 이징 cubic-bezier(.22,1,.36,1) 0.4s, 호버 scale(0.985),
+     카드 24px 라운드 + 스택→행 팬아웃 스프링 오버슈트, 드래그 캐러셀(cursor: ew-resize),
+     히어로의 부유하는 빛 구체 + 드로잉 라인, 제목 인라인 애니메이션 글리프
+   · 팔레트·대비(라이트 고정 WCAG 4.5:1+)·아이보리 토큰은 V6 그대로 유지
+   · transform / opacity / stroke-dashoffset 만 사용, prefers-reduced-motion 존중
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --pm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pm-spring: cubic-bezier(0.22, 1.36, 0.36, 1);
+  --pm-dur: 0.4s;
+}
+
+/* ── 1. Hero: 부유하는 빛 구체 + 차트 라인 드로잉 (phantom.com 히어로) ── */
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.hero-orb-a {
+  top: 8%;
+  right: -4%;
+  width: clamp(190px, 26vw, 380px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 38% 36%, rgba(253, 249, 240, 0.72), rgba(207, 220, 189, 0.4) 54%, rgba(207, 220, 189, 0) 72%);
+  animation: pmOrbFloat 11s cubic-bezier(0.76, 0, 0.24, 1) infinite alternate;
+}
+.hero-orb-b {
+  right: 22%;
+  bottom: -8%;
+  width: clamp(200px, 28vw, 420px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 42% 40%, rgba(240, 205, 168, 0.5), rgba(240, 205, 168, 0) 70%);
+  animation: pmOrbFloat 13s cubic-bezier(0.76, 0, 0.24, 1) -4s infinite alternate-reverse;
+}
+.hero-orb-c {
+  top: 30%;
+  right: 34%;
+  width: clamp(140px, 18vw, 260px);
+  aspect-ratio: 1;
+  opacity: 0.4;
+  background: radial-gradient(circle at 40% 40%, rgba(253, 249, 240, 0.55), rgba(253, 249, 240, 0) 70%);
+  animation: pmOrbFloat 9s cubic-bezier(0.76, 0, 0.24, 1) -2s infinite alternate;
+}
+.hero-lineart {
+  position: absolute;
+  right: clamp(12px, 5vw, 72px);
+  bottom: clamp(30px, 7vh, 76px);
+  width: clamp(180px, 30vw, 420px);
+  height: auto;
+  opacity: 0.6;
+  overflow: visible;
+}
+.hero-lineart path {
+  stroke: rgba(253, 249, 240, 0.72);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+  animation: pmLineDraw 1.9s var(--pm-ease) 0.55s forwards;
+}
+@keyframes pmOrbFloat {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-26px, 22px, 0) scale(1.08);
+  }
+}
+@keyframes pmLineDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── 2. 히어로 헤드라인 라인별 라이즈 (phantom.com 줄 단위 스태거) ── */
+@keyframes pmHeroLineRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.js-reveal .hero-content > h1 {
+  animation: none;
+}
+.js-reveal .hero-line {
+  animation: pmHeroLineRise 0.95s var(--pm-ease) both;
+}
+.js-reveal .hero-line:nth-child(1) {
+  animation-delay: 0.2s;
+}
+.js-reveal .hero-line:nth-child(2) {
+  animation-delay: 0.34s;
+}
+
+/* ── 3. 카드 레일: 스택 → 행 팬아웃 (spring 오버슈트) ── */
+@keyframes pmRailFan {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--i, 0) * -58px), 12px, 0) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal .rail-block.is-in .photo-card {
+    animation: pmRailFan 0.82s var(--pm-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 90ms);
+    will-change: transform;
+  }
+  .js-reveal .hl-card.is-in {
+    animation: pmRailFan 0.82s var(--pm-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 130ms);
+    will-change: transform;
+  }
+}
+
+/* ── 4. 드래그 캐러셀 (phantom.com cursor: ew-resize) ── */
+@media (pointer: fine) {
+  .hl-rail,
+  .photo-rail {
+    cursor: grab;
+  }
+  .hl-rail.is-dragging,
+  .photo-rail.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+.photo-card img,
+.hl-bg {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* ── 5. 마이크로 인터랙션: 버튼 호버 scale(0.985) · 카드 리프트 · 화살표 슬라이드 ── */
+@media (hover: hover) and (pointer: fine) {
+  .btn {
+    transition:
+      transform var(--pm-dur) var(--pm-ease),
+      background-color var(--pm-dur) var(--pm-ease),
+      color var(--pm-dur) var(--pm-ease),
+      opacity var(--pm-dur) var(--pm-ease),
+      box-shadow var(--pm-dur) var(--pm-ease);
+  }
+  .btn:hover {
+    transform: scale(0.985);
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .hl-go .glyph {
+    transition: transform var(--pm-dur) var(--pm-ease);
+  }
+  .hl-card:hover .hl-go .glyph {
+    transform: translate(2px, -2px);
+  }
+  .js-reveal .highlight .hl-card.is-in:hover {
+    transform: translateY(-4px);
+  }
+  .menu-row {
+    transition:
+      transform var(--pm-dur) var(--pm-ease),
+      background-color var(--pm-dur) var(--pm-ease),
+      box-shadow var(--pm-dur) var(--pm-ease);
+  }
+  .menu-row:hover {
+    transform: translateX(4px);
+  }
+  .js-reveal .quickfacts .qf.is-in:hover,
+  .qf:hover {
+    transform: translateY(-3px);
+  }
+  .js-reveal .events-section .exhibit-card.is-in:hover,
+  .js-reveal .events-section .event-card.is-in:hover {
+    transform: translateY(-4px);
+  }
+  .js-reveal .brunch-panel .rec-card.is-in:hover,
+  .js-reveal .drawing-panel .draw-card.is-in:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ── 6. 내비 활성 필 (phantom.com NavActiveIndicator) ── */
+.nav-link {
+  position: relative;
+  border-radius: 999px;
+  transition:
+    color var(--pm-dur) var(--pm-ease),
+    background-color var(--pm-dur) var(--pm-ease);
+}
+.nav-link.is-current {
+  color: var(--cozy-ink);
+  background: var(--cozy-sage-2);
+}
+
+/* ── 7. 제목 속 인라인 애니메이션 글리프 (phantom.com H2 속 캔버스 아이콘) ── */
+.inline-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.86em;
+  height: 0.86em;
+  margin-left: 0.26em;
+  vertical-align: -0.06em;
+  border-radius: 50%;
+  color: var(--cozy-forest-deep);
+  background: radial-gradient(circle at 34% 30%, rgba(253, 249, 240, 0.95), rgba(220, 232, 213, 0.72));
+  box-shadow: inset 0 0 0 1px rgba(63, 107, 82, 0.16);
+  animation: pmGlyphFloat 4s cubic-bezier(0.76, 0, 0.24, 1) infinite alternate;
+}
+.inline-glyph .glyph {
+  width: 58%;
+  height: 58%;
+}
+@keyframes pmGlyphFloat {
+  from {
+    transform: translate3d(0, -3px, 0) rotate(-5deg);
+  }
+  to {
+    transform: translate3d(0, 4px, 0) rotate(4deg);
+  }
+}
+
+/* ── 모바일: 장식을 줄여 본문 가독성·가로 넘침 방지 ── */
+@media (max-width: 720px) {
+  .hero-orb {
+    filter: blur(30px);
+    opacity: 0.4;
+  }
+  .hero-orb-a {
+    right: -18%;
+  }
+  .hero-orb-b {
+    right: 4%;
+  }
+  .hero-orb-c {
+    display: none;
+  }
+  .hero-lineart {
+    right: 10px;
+    bottom: 64px;
+    width: 170px;
+    opacity: 0.45;
+  }
+}
+
+/* ── 접근성: prefers-reduced-motion — 모든 신규 모션 정지 ── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-orb,
+  .inline-glyph,
+  .js-reveal .hero-line,
+  .js-reveal .rail-block.is-in .photo-card,
+  .js-reveal .hl-card.is-in {
+    animation: none !important;
+  }
+  .hero-lineart path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .hero-ambient,
+  .hero-content,
+  .hero-content > h1,
+  .hero-line,
+  .inline-glyph {
+    transform: none !important;
+  }
+  .btn,
+  .menu-row,
+  .nav-link,
+  .hl-go .glyph {
+    transition: none !important;
+  }
+  .btn:hover,
+  .btn:active,
+  .menu-row:hover,
+  .qf:hover,
+  .js-reveal .highlight .hl-card.is-in:hover,
+  .js-reveal .events-section .exhibit-card.is-in:hover,
+  .js-reveal .events-section .event-card.is-in:hover,
+  .js-reveal .brunch-panel .rec-card.is-in:hover,
+  .js-reveal .drawing-panel .draw-card.is-in:hover,
+  .hl-card:hover .hl-go .glyph {
+    transform: none !important;
+  }
+}
