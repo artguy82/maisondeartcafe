@@ -28,6 +28,27 @@ interface HomeClientProps {
 
 type BrunchFilter = 'recommended' | 'all' | GroupKey;
 
+type DetailData = {
+  category: string;
+  subLabel?: string;
+  title: string;
+  tag?: string;
+  price?: string;
+  description?: string;
+  image?: string | null;
+  imageAlt?: string;
+  showBooking?: boolean;
+  showPhone?: boolean;
+};
+
+/** 카드·이미지에 role="button"으로 붙이는 키보드 활성화 핸들러 (Enter / Space) */
+function onActivateKey(e: React.KeyboardEvent, fn: () => void) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fn();
+  }
+}
+
 const GROUP_PROGRAM_LABELS = ['찾아가는 클래스', '매장 단체 체험', '공간 대관'];
 
 const INQUIRY_PROGRAMS = [
@@ -96,12 +117,14 @@ function PhotoRail({
   poster = false,
   heading,
   hint = '옆으로 넘겨 보세요',
+  onOpen,
 }: {
   photos: { src: string; caption: string }[];
   caption: string;
   poster?: boolean;
   heading: string;
   hint?: string;
+  onOpen: (photo: { src: string; caption: string }) => void;
 }) {
   return (
     <div className="rail-block" aria-label={caption} data-reveal>
@@ -111,7 +134,15 @@ function PhotoRail({
       </div>
       <div className="photo-rail">
         {photos.map((p) => (
-          <figure key={p.src} className={`photo-card ${poster ? 'is-poster' : ''}`}>
+          <figure
+            key={p.src}
+            className={`photo-card ${poster ? 'is-poster' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${p.caption} 크게 보기`}
+            onClick={() => onOpen(p)}
+            onKeyDown={(e) => onActivateKey(e, () => onOpen(p))}
+          >
             <img
               src={p.src}
               alt={`메종디아트카페 ${p.caption}`}
@@ -126,9 +157,16 @@ function PhotoRail({
   );
 }
 
-function MenuRow({ it }: { it: MenuItem }) {
+function MenuRow({ it, onOpen }: { it: MenuItem; onOpen: (it: MenuItem) => void }) {
   return (
-    <li className="menu-row">
+    <li
+      className="menu-row"
+      role="button"
+      tabIndex={0}
+      aria-label={`${it.title} 상세 보기`}
+      onClick={() => onOpen(it)}
+      onKeyDown={(e) => onActivateKey(e, () => onOpen(it))}
+    >
       {it.image_url ? (
         <img
           className="menu-thumb"
@@ -184,8 +222,131 @@ function EmptyState({
   );
 }
 
+/** 상세보기 모달 — 메뉴·체험·전시·이벤트·공간/갤러리 사진을 크게 본다 */
+function DetailModal({
+  data,
+  onClose,
+  bookingUrl,
+  onMissingBooking,
+  telHref,
+  phoneText,
+}: {
+  data: DetailData;
+  onClose: () => void;
+  bookingUrl: string;
+  onMissingBooking: () => void;
+  telHref: string;
+  phoneText: string;
+}) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.documentElement.classList.add('modal-open');
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 40);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.documentElement.classList.remove('modal-open');
+      window.clearTimeout(focusTimer);
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+    };
+  }, [data, onClose]);
+
+  return (
+    <div
+      className="detail-overlay"
+      role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="detail-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detailTitle"
+        ref={panelRef}
+      >
+        <button
+          type="button"
+          className="detail-close"
+          onClick={onClose}
+          aria-label="상세보기 닫기"
+          ref={closeRef}
+        >
+          <Icon name="x" />
+        </button>
+        {data.image && (
+          <figure className={`detail-media ${data.category === '사진' ? 'is-photo' : ''}`}>
+            <img src={data.image} alt={data.imageAlt || data.title} decoding="async" />
+          </figure>
+        )}
+        <div className="detail-body">
+          <div className="detail-meta">
+            <span className="detail-kicker">{data.category}</span>
+            {data.subLabel && <span className="detail-sub">{data.subLabel}</span>}
+            {data.tag && <span className="tag-chip">{data.tag}</span>}
+          </div>
+          <h2 className="detail-title" id="detailTitle">
+            {data.title}
+          </h2>
+          {data.price && <p className="detail-price">{data.price}</p>}
+          {data.description && <p className="detail-desc">{data.description}</p>}
+          {(data.showBooking || data.showPhone) && (
+            <div className="detail-actions">
+              {data.showBooking && (
+                <BookingCta
+                  bookingUrl={bookingUrl}
+                  onMissing={onMissingBooking}
+                  className="btn primary"
+                >
+                  <Icon name="calendar" />
+                  <span>네이버 예약</span>
+                </BookingCta>
+              )}
+              {data.showPhone && (
+                <a href={telHref} className="btn soft">
+                  <Icon name="link" />
+                  <span>전화 문의 · {phoneText}</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function HomeClient({ items, settings }: HomeClientProps) {
   const [activeCat, setActiveCat] = useState<Category>('brunch');
+  const [detail, setDetail] = useState<DetailData | null>(null);
   const [brunchFilter, setBrunchFilter] = useState<BrunchFilter>('recommended');
   const [copied, setCopied] = useState(false);
   const [phoneCopied, setPhoneCopied] = useState(false);
@@ -402,6 +563,45 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
   const onMissingBooking = useCallback(() => {
     showToast('관리자 화면의 사이트 정보에서 네이버 예약 링크를 입력하면 바로 연결됩니다.', 3400);
   }, [showToast]);
+
+  // ── 상세보기 모달 ───────────────────────────────────────────
+  const closeDetail = useCallback(() => setDetail(null), []);
+  const openItem = useCallback((it: MenuItem) => {
+    const isPromotion = it.category === 'promotion';
+    const categoryLabel =
+      it.category === 'brunch'
+        ? '브런치 카페'
+        : it.category === 'drawing'
+          ? '드로잉 체험'
+          : groupLabel('promotion', it.group_key);
+    const price = it.price_text
+      ? it.price_text
+      : isPromotion
+        ? it.group_key === 'exhibition'
+          ? '무료'
+          : undefined
+        : '가격 미정';
+    setDetail({
+      category: categoryLabel,
+      subLabel: isPromotion ? undefined : groupLabel(it.category, it.group_key),
+      title: it.title,
+      tag: it.tag || undefined,
+      price,
+      description: it.description,
+      image: it.image_url,
+      imageAlt: `메종디아트카페 ${it.title}`,
+      showBooking: true,
+      showPhone: it.category !== 'brunch',
+    });
+  }, []);
+  const openPhoto = useCallback((p: { src: string; caption: string }) => {
+    setDetail({
+      category: '공간 · 현장 사진',
+      title: p.caption,
+      image: p.src,
+      imageAlt: `메종디아트카페 ${p.caption}`,
+    });
+  }, []);
 
   // 지도 검색 링크 — 주소 끝에 붙은 브랜드명은 빼고 도로명 주소로 검색
   const mapQuery = useMemo(() => {
@@ -675,7 +875,12 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                       data-reveal
                       data-delay={80 + idx * 90}
                       className={`hl-card ${it.image_url ? 'has-photo' : ''}`}
-                      aria-label={`${it.title} — 전시·이벤트에서 보기`}
+                      aria-haspopup="dialog"
+                      aria-label={`${it.title} 상세 보기`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openItem(it);
+                      }}
                     >
                       {it.image_url && (
                         <img
@@ -778,6 +983,11 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                   className={i === 0 ? 'store-lead' : i === 6 ? 'store-wide' : undefined}
                   data-reveal
                   data-delay={Math.min(i, 7) * 55}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${photo.caption} 크게 보기`}
+                  onClick={() => openPhoto(photo)}
+                  onKeyDown={(e) => onActivateKey(e, () => openPhoto(photo))}
                 >
                   <img
                     src={photo.src}
@@ -851,7 +1061,16 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
 
               <div className="brunch-mood" aria-label="대표 브런치와 음료 사진">
                 {GALLERY.brunchMood.map((p, i) => (
-                  <figure key={p.src} data-reveal data-delay={i * 60}>
+                  <figure
+                    key={p.src}
+                    data-reveal
+                    data-delay={i * 60}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${p.caption} 크게 보기`}
+                    onClick={() => openPhoto(p)}
+                    onKeyDown={(e) => onActivateKey(e, () => openPhoto(p))}
+                  >
                     <img
                       src={p.src}
                       alt={`메종디아트카페 ${p.caption}`}
@@ -920,6 +1139,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 caption="매장 메뉴판 사진"
                 heading="매장 메뉴판 사진으로 보기"
                 poster
+                onOpen={openPhoto}
               />
 
               {brunchItems.length === 0 ? (
@@ -936,6 +1156,12 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                         className="rec-card"
                         data-reveal
                         data-delay={Math.min(idx, 5) * 60}
+                        role="button"
+                        tabIndex={0}
+                        aria-haspopup="dialog"
+                        aria-label={`${it.title} 상세 보기`}
+                        onClick={() => openItem(it)}
+                        onKeyDown={(e) => onActivateKey(e, () => openItem(it))}
                       >
                         {it.image_url ? (
                           <img
@@ -998,7 +1224,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                         </h3>
                         <ul className="menu-list">
                           {groupItems.map((it) => (
-                            <MenuRow key={it.id} it={it} />
+                            <MenuRow key={it.id} it={it} onOpen={openItem} />
                           ))}
                         </ul>
                       </section>
@@ -1050,11 +1276,13 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 caption="드로잉 체험 프로그램 포스터"
                 heading="드로잉 체험 프로그램 & 가격"
                 poster
+                onOpen={openPhoto}
               />
               <PhotoRail
                 photos={GALLERY.drawingPhotos}
                 caption="실제 드로잉 체험 사진"
                 heading="실제 드로잉 체험 사진"
+                onOpen={openPhoto}
               />
 
               <div className="panel-cta">
@@ -1095,6 +1323,12 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                               className="draw-card"
                               data-reveal
                               data-delay={Math.min(idx, 5) * 70}
+                              role="button"
+                              tabIndex={0}
+                              aria-haspopup="dialog"
+                              aria-label={`${it.title} 상세 보기`}
+                              onClick={() => openItem(it)}
+                              onKeyDown={(e) => onActivateKey(e, () => openItem(it))}
                             >
                               {it.image_url ? (
                                 <img
@@ -1156,6 +1390,12 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                   className={`exhibit-card ${it.image_url ? '' : 'no-img'}`}
                   data-reveal
                   data-delay={Math.min(idx, 3) * 70}
+                  role="button"
+                  tabIndex={0}
+                  aria-haspopup="dialog"
+                  aria-label={`${it.title} 상세 보기`}
+                  onClick={() => openItem(it)}
+                  onKeyDown={(e) => onActivateKey(e, () => openItem(it))}
                 >
                   {it.image_url && (
                     <img
@@ -1186,6 +1426,12 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                       className="event-card"
                       data-reveal
                       data-delay={Math.min(idx, 5) * 70}
+                      role="button"
+                      tabIndex={0}
+                      aria-haspopup="dialog"
+                      aria-label={`${it.title} 상세 보기`}
+                      onClick={() => openItem(it)}
+                      onKeyDown={(e) => onActivateKey(e, () => openItem(it))}
                     >
                       <div className="event-poster">
                         {it.image_url ? (
@@ -1265,7 +1511,27 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
             </div>
 
             <div className="group-media">
-              <figure className="group-photo" data-reveal>
+              <figure
+                className="group-photo"
+                data-reveal
+                role="button"
+                tabIndex={0}
+                aria-label="단체 인물화 드로잉 · 함께 그리는 시간 크게 보기"
+                onClick={() =>
+                  openPhoto({
+                    src: '/images/group-portrait-class.jpg',
+                    caption: '단체 인물화 드로잉 · 함께 그리는 시간',
+                  })
+                }
+                onKeyDown={(e) =>
+                  onActivateKey(e, () =>
+                    openPhoto({
+                      src: '/images/group-portrait-class.jpg',
+                      caption: '단체 인물화 드로잉 · 함께 그리는 시간',
+                    }),
+                  )
+                }
+              >
                 <img
                   src="/images/group-portrait-class.jpg"
                   loading="lazy"
@@ -1274,7 +1540,20 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 />
                 <figcaption>단체 인물화 드로잉 · 함께 그리는 시간</figcaption>
               </figure>
-              <figure className="group-photo" data-reveal data-delay="70">
+              <figure
+                className="group-photo"
+                data-reveal
+                data-delay={70}
+                role="button"
+                tabIndex={0}
+                aria-label="완성된 단체 작품들 크게 보기"
+                onClick={() => openPhoto({ src: '/images/group-portrait-wall.jpg', caption: '완성된 단체 작품들' })}
+                onKeyDown={(e) =>
+                  onActivateKey(e, () =>
+                    openPhoto({ src: '/images/group-portrait-wall.jpg', caption: '완성된 단체 작품들' }),
+                  )
+                }
+              >
                 <img
                   src="/images/group-portrait-wall.jpg"
                   loading="lazy"
@@ -1615,6 +1894,17 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
           </BookingCta>
         </div>
       </nav>
+
+      {detail && (
+        <DetailModal
+          data={detail}
+          onClose={closeDetail}
+          bookingUrl={bookingUrl}
+          onMissingBooking={onMissingBooking}
+          telHref={telHref}
+          phoneText={phoneText}
+        />
+      )}
 
       {toast && (
         <div className="toast-pill toast-pop" role="status" aria-live="polite">
