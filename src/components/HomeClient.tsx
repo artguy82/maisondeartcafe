@@ -750,10 +750,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               {quickFacts.map((f, i) => (
                 <div key={f.label} className="qf" data-reveal data-delay={i * 60}>
                   <dt>{f.label}</dt>
-                  <dd>
-                    <span className="qf-value">{f.value}</span>
-                    <span className="qf-sub">{f.sub}</span>
-                  </dd>
+                  <dd className="qf-val">{f.value}</dd>
+                  <dd className="qf-sub">{f.sub}</dd>
                 </div>
               ))}
             </dl>
@@ -947,7 +945,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                           />
                         ) : (
                           <div className="rec-thumb rec-thumb-empty" aria-hidden="true">
-                            <Icon name="coffee" />
+                            <span>MAISON D&apos;ART</span>
                           </div>
                         )}
                         <div className="rec-body">
@@ -1106,7 +1104,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                                 />
                               ) : (
                                 <div className="draw-thumb draw-thumb-empty" aria-hidden="true">
-                                  <Icon name={g.icon ?? 'pencil'} />
+                                  <span>MAISON D&apos;ART</span>
                                 </div>
                               )}
                               <h4>{it.title}</h4>

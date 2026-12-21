@@ -3851,3 +3851,151 @@
     bottom: 28px;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V4 · 2차 폴리싱 — 봄(bom) 리뷰 반영 (pass2)
+   ① 운영 요약 밴드 위계 수정: 큰 값 → 라벨 → 부제
+   ② 라운드 토큰 24px(카드) · 14px(소형) · 999px(필)로 수렴
+   ③ 전시 포스터 원본 비율(3:4) 보존 · 단체 헤드 좌측 정렬 통일
+   ④ 이미지 없는 추천 카드의 빈 썸네일 → 브랜드 모노그램 타일
+   ⑤ 섹션 상하 여백 리듬 통일
+   ══════════════════════════════════════════════════════════════════════════ */
+.qf {
+  flex-direction: column;
+  gap: 0;
+}
+.qf dt {
+  order: 2;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: rgb(var(--ink));
+}
+.qf dd.qf-val {
+  order: 1;
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.qf dd.qf-sub {
+  order: 3;
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgb(var(--muted));
+  letter-spacing: -0.005em;
+}
+
+/* 라운드 토큰 수렴: 카드/패널 24px · 소형 14px */
+.cat-panel,
+.cat-panel::before,
+.exhibit-card,
+.draw-head,
+.draw-card,
+.group-program,
+.group-photo,
+.group-photo:first-child,
+.inquiry,
+.visit-card,
+.hl-card,
+.store-grid figure,
+.store-grid figure.store-lead,
+.brunch-mood figure,
+.photo-card,
+.rec-card,
+.event-card {
+  border-radius: 24px;
+}
+.cat-panel::before {
+  border-radius: 24px;
+}
+.inquiry .seg-radio label,
+.inquiry-text,
+.inquiry .field input,
+.place-note,
+.sample-note {
+  border-radius: 14px;
+}
+.inquiry-text {
+  border-radius: 14px;
+}
+
+/* 전시 포스터: 원본 3:4 비율 유지 */
+.exhibit-card > img {
+  aspect-ratio: 3 / 4;
+  object-position: center top;
+}
+@media (min-width: 720px) {
+  .exhibit-card {
+    grid-template-columns: minmax(250px, 32%) 1fr;
+    align-items: stretch;
+  }
+  .exhibit-card > img {
+    height: 100%;
+  }
+}
+
+/* 단체 섹션 헤드: 다른 섹션과 같은 좌측 정렬 리듬 */
+.group-head {
+  align-items: flex-start;
+  text-align: left;
+  margin: 0 0 clamp(28px, 5vw, 48px);
+  max-width: 760px;
+}
+.group-lead {
+  max-width: 34em;
+}
+.group-pills {
+  margin: 18px 0 0;
+}
+
+/* 이미지 없는 카드의 빈 썸네일 → 브랜드 모노그램 타일 */
+.rec-thumb-empty,
+.draw-thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+}
+.rec-thumb-empty span,
+.draw-thumb-empty span {
+  font-family: Hahmlet, Pretendard, serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: var(--green);
+  opacity: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+  .rec-thumb-empty,
+  .draw-thumb-empty {
+    background: var(--panel-card-2);
+  }
+  .rec-thumb-empty span,
+  .draw-thumb-empty span {
+    color: var(--green-bright);
+    opacity: 0.7;
+  }
+}
+
+/* 섹션 수직 리듬 통일 */
+.space {
+  padding-top: clamp(64px, 9vw, 120px);
+}
+.events-section {
+  padding-top: clamp(64px, 9vw, 120px);
+}
+.visit {
+  padding: clamp(64px, 9vw, 120px) 0;
+}
+.group {
+  padding: clamp(72px, 10vw, 132px) 0;
+}
+.faq {
+  padding: clamp(64px, 9vw, 120px) 0;
+}
