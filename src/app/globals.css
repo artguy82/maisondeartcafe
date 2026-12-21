@@ -5230,7 +5230,7 @@ html.modal-open body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(16px, 3vw, 36px);
+  padding: clamp(12px, 2vw, 24px);
   background: rgba(43, 30, 16, 0.6);
   animation: detailFade 0.22s ease both;
 }
@@ -5263,12 +5263,22 @@ html.modal-open body {
   }
 }
 .detail-modal {
+  --detail-max-h: min(94svh, 920px);
+  --detail-info-w: clamp(320px, 27vw, 400px);
+  /* 원본 사진 비율(가로/세로) — 이미지 로드 시 인라인으로 갱신 */
+  --detail-ar: 0.75;
+  /* 사진만 보는 모달: 캡션 한 줄을 뺀 최대 사진 높이 */
+  --detail-photo-h: min(calc(94svh - 110px), 840px);
+  /* 정보 패널이 붙는 모달: 사진 열은 모달 최대 높이에 꼭 맞춘 폭 */
+  --detail-media-w: min(
+    calc(var(--detail-max-h) * var(--detail-ar)),
+    calc(min(1280px, 96vw) - var(--detail-info-w))
+  );
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(880px, 100%);
-  max-height: min(88vh, 940px);
-  max-height: min(88svh, 940px);
+  width: min(560px, 100%);
+  max-height: var(--detail-max-h);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -5337,10 +5347,74 @@ html.modal-open body {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: min(56vh, 560px);
-  max-height: min(56svh, 560px);
+  max-height: min(78vh, 780px);
+  max-height: min(78svh, 780px);
   margin: 0 auto;
   object-fit: contain;
+}
+/* 데스크톱: 사진이 모달을 가득 채우도록 사진 비율에 맞춰 폭을 계산한다 */
+@media (min-width: 721px) {
+  /* 사진만 보는 라이트박스 — 모달 폭이 사진 폭과 같아져 옆 여백이 없다 */
+  .detail-modal.is-photo-only {
+    width: min(
+      max(calc(var(--detail-photo-h) * var(--detail-ar)), 340px),
+      min(1280px, 96vw)
+    );
+  }
+  .detail-modal.is-photo-only .detail-media {
+    min-height: 0;
+  }
+  .detail-modal.is-photo-only .detail-media img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  .detail-modal.is-photo-only .detail-body {
+    gap: 6px;
+    padding: 14px clamp(18px, 2.2vw, 26px) 18px;
+  }
+  .detail-modal.is-photo-only .detail-title {
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  }
+  /* 메뉴·체험·전시 등 정보가 있는 모달 — 왼쪽 사진(최대 높이), 오른쪽 정보 패널 */
+  .detail-modal.has-info {
+    display: grid;
+    grid-template-columns: var(--detail-media-w) var(--detail-info-w);
+    width: calc(var(--detail-media-w) + var(--detail-info-w));
+    /* 테두리 1px×2를 빼도 사진 열 최대 높이(--detail-max-h)를 그대로 담도록 */
+    max-height: calc(var(--detail-max-h) + 2px);
+    overflow: hidden;
+  }
+  .detail-modal.has-info .detail-media {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+  .detail-modal.has-info .detail-media img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  .detail-modal.has-info .detail-body {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    max-height: var(--detail-max-h);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: grid;
+    align-content: safe center;
+    padding: clamp(24px, 2.4vw, 34px) clamp(20px, 2vw, 28px) clamp(24px, 2.4vw, 32px);
+  }
+  /* 닫기 버튼은 사진 오른쪽 위 모서리 위에 띄운다 */
+  .detail-modal.has-info .detail-close {
+    position: absolute;
+    top: 12px;
+    right: calc(var(--detail-info-w) + 12px);
+    margin: 0;
+    align-self: auto;
+  }
 }
 .detail-body {
   display: flex;
@@ -5418,8 +5492,8 @@ html.modal-open body {
   }
   .detail-modal {
     width: 100%;
-    max-height: 90vh;
-    max-height: 90svh;
+    max-height: 94vh;
+    max-height: 94svh;
     border-radius: 28px 28px 0 0;
     border-left: 0;
     border-right: 0;
@@ -5428,11 +5502,22 @@ html.modal-open body {
     animation-name: detailSheetUp;
   }
   .detail-media {
-    min-height: 150px;
+    min-height: 0;
   }
   .detail-media img {
-    max-height: 46vh;
-    max-height: 46svh;
+    max-height: 66vh;
+    max-height: 66svh;
+  }
+  .detail-modal.is-photo-only .detail-media img {
+    max-height: 80vh;
+    max-height: 80svh;
+  }
+  .detail-body {
+    gap: 8px;
+    padding: 16px 18px 20px;
+  }
+  .detail-media + .detail-body {
+    padding-top: 14px;
   }
   .detail-close {
     top: 10px;

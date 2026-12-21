@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/Icon';
 import { copyText, selectElementText } from '@/lib/clipboard';
 import {
@@ -37,6 +37,8 @@ type DetailData = {
   description?: string;
   image?: string | null;
   imageAlt?: string;
+  /** 사진만 크게 보는 라이트박스(제목 캡션만 표시) */
+  photoOnly?: boolean;
   showBooking?: boolean;
   showPhone?: boolean;
 };
@@ -240,6 +242,21 @@ function DetailModal({
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [imgRatio, setImgRatio] = useState<number | null>(null);
+
+  // 사진 원본 비율을 읽어 모달 폭을 사진에 꼭 맞춘다(빈 매트 최소화)
+  const syncImgRatio = useCallback(() => {
+    const el = imgRef.current;
+    if (el && el.naturalWidth > 0 && el.naturalHeight > 0) {
+      setImgRatio(el.naturalWidth / el.naturalHeight);
+    }
+  }, []);
+
+  useEffect(() => {
+    setImgRatio(null);
+    syncImgRatio();
+  }, [data.image, syncImgRatio]);
 
   useEffect(() => {
     const prevFocus = document.activeElement as HTMLElement | null;
@@ -287,7 +304,14 @@ function DetailModal({
       }}
     >
       <div
-        className="detail-modal"
+        className={`detail-modal ${
+          data.image ? (data.photoOnly ? 'is-photo-only' : 'has-info') : 'no-image'
+        }`}
+        style={
+          data.image && imgRatio
+            ? ({ '--detail-ar': imgRatio.toFixed(4) } as CSSProperties)
+            : undefined
+        }
         role="dialog"
         aria-modal="true"
         aria-labelledby="detailTitle"
@@ -303,8 +327,14 @@ function DetailModal({
           <Icon name="x" />
         </button>
         {data.image && (
-          <figure className={`detail-media ${data.category === '사진' ? 'is-photo' : ''}`}>
-            <img src={data.image} alt={data.imageAlt || data.title} decoding="async" />
+          <figure className={`detail-media ${data.photoOnly ? 'is-photo' : ''}`}>
+            <img
+              ref={imgRef}
+              src={data.image}
+              alt={data.imageAlt || data.title}
+              decoding="async"
+              onLoad={syncImgRatio}
+            />
           </figure>
         )}
         <div className="detail-body">
@@ -600,6 +630,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
       title: p.caption,
       image: p.src,
       imageAlt: `메종디아트카페 ${p.caption}`,
+      photoOnly: true,
     });
   }, []);
 
