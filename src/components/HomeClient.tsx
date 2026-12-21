@@ -6,7 +6,6 @@ import { Icon, type IconName } from '@/components/Icon';
 import { copyText, selectElementText } from '@/lib/clipboard';
 import {
   extractClosingTime,
-  formatClosedChip,
   formatHoursRange,
   withObjectParticle,
 } from '@/lib/format';
@@ -257,8 +256,11 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
         return prev === next ? prev : next;
       });
       if (heroParallaxRef.current && !prefersReducedRef.current) {
-        const shift = Math.min(28, Math.max(0, y * 0.045));
-        heroParallaxRef.current.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+        // 스크롤 스테이지: 히어로 사진이 아주 천천히 확대되며 따라 내려옵니다(transform만 사용).
+        const p = Math.min(1, Math.max(0, y / 900));
+        const zoom = 1.06 + p * 0.05;
+        const shift = p * 14;
+        heroParallaxRef.current.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(${zoom.toFixed(4)})`;
       }
     };
     const onScroll = () => {
@@ -389,8 +391,6 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
     return eventItems.slice(0, 3);
   }, [exhibitionItems, eventItems]);
 
-  const closedChip = formatClosedChip(settings.closed_day);
-  const parkingChip = settings.parking.includes('무료') ? '전용 무료 주차' : settings.parking;
   const closingTime = extractClosingTime(settings.drawing_note);
   const weekdayHours = formatHoursRange(settings.hours_weekday);
   const weekendHours = formatHoursRange(settings.hours_weekend);
@@ -486,44 +486,29 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
   const isBrunch = activeCat === 'brunch';
   const brandEn = settings.brand_name_en || "MAISON D'ART";
 
-  // 빠른 요약 (사진 썸네일을 곁들인 4칸 카드)
-  const quickFacts: { icon: IconName; title: string; sub: string; img: string }[] = [
+  // 운영 요약 — 숫자/시각을 크게 세우는 한 줄 지표 띠 (Toss식 숫자 앵커)
+  const closedDayShort = settings.closed_day.replace(/^매주\s*/, '').replace(/\s*휴무$/, '').trim() || '화요일';
+  const quickFacts: { value: string; label: string; sub: string }[] = [
     {
-      icon: 'calendar',
-      title: '네이버 예약제',
-      sub: `드로잉 예약 마감 ${closingTime}`,
-      img: '/images/drink-einspanner.jpg',
+      value: closingTime,
+      label: '드로잉 예약 마감',
+      sub: '네이버 예약제 · 당일은 1시간 전까지',
     },
     {
-      icon: 'pencil',
-      title: '1인 1체험 · 2시간',
-      sub: '기본 코칭과 마무리까지',
-      img: '/images/drawing-canvas-work.jpg',
+      value: '2시간',
+      label: '1인 1체험',
+      sub: '기본 코칭부터 마무리까지',
     },
     {
-      icon: 'car',
-      title: parkingChip,
+      value: '무료',
+      label: '전용 주차',
       sub: '썬골프 건물 1층 주차장',
-      img: '/images/store-exterior.jpg',
     },
     {
-      icon: 'clock',
-      title: closedChip,
+      value: closedDayShort,
+      label: '정기 휴무',
       sub: `평일 ${weekdayHours} · 주말 ${weekendHours}`,
-      img: '/images/store-brunch-table.jpg',
     },
-  ];
-
-  // 이모지 + 실제 사진 pill 마퀴
-  const marqueeItems: { key: string; emoji?: string; img?: string; label: string }[] = [
-    { key: 'brunch', emoji: '🥐', img: '/images/menu-brunch-plate.jpg', label: `브런치 메뉴 ${brunchItems.length}종` },
-    { key: 'drawing', emoji: '🎨', img: '/images/drawing-canvas-work.jpg', label: `드로잉 프로그램 ${drawingItems.length}종` },
-    { key: 'exhibition', emoji: '🖼️', label: '월별 무료전시' },
-    { key: 'cream-latte', emoji: '☕', img: '/images/drink-cream-latte.jpg', label: '메종 시그니처 크림라떼' },
-    { key: 'parking', emoji: '🅿️', label: '전용 무료 주차' },
-    { key: 'sms', emoji: '💬', label: '단체 체험 문자 문의' },
-    { key: 'view', emoji: '🗺️', img: '/images/store-interior-wide.jpg', label: '부산 기장 일광 · 통창 풍경' },
-    { key: 'refill', emoji: '🖌️', label: '미완성 작품 재방문 50% 할인' },
   ];
 
   const groupPillIcons: IconName[] = ['check-circle', 'coffee', 'car', 'list'];
@@ -626,7 +611,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
             </div>
             <div className="hero-veil" aria-hidden="true" />
             <div className="hero-content">
-              <p className="hero-wordmark">{brandEn}</p>
+              <p className="hero-wordmark">{brandEn} <span className="hero-wordmark-sep" aria-hidden="true">—</span> <span className="hero-wordmark-ko">{settings.brand_name}</span></p>
               <p className="hero-eyebrow">부산 기장 일광 · 브런치 &amp; 드로잉</p>
               <h1 id="heroTitle">
                 <span className="hero-line">통창 풍경과 함께</span>
@@ -650,40 +635,6 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                   <span>단체 체험 문의</span>
                 </a>
               </div>
-              <ul className="hero-chips" aria-label="운영 요약">
-                <li>
-                  <Icon name="calendar" />
-                  {closedChip}
-                </li>
-                <li>
-                  <Icon name="clock" />
-                  평일 {weekdayHours} · 주말 {weekendHours}
-                </li>
-                <li>
-                  <Icon name="car" />
-                  {parkingChip}
-                </li>
-              </ul>
-            </div>
-            <div className="hero-mini-cards" aria-hidden="true">
-              <figure>
-                <img
-                  src="/images/store-brunch-table.jpg"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>창가 브런치</figcaption>
-              </figure>
-              <figure>
-                <img
-                  src="/images/store-drawing-table.jpg"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>드로잉 테이블</figcaption>
-              </figure>
             </div>
             <a className="hero-scroll" href="#highlight" aria-label="아래로 스크롤">
               <Icon name="chevron-down" />
@@ -756,103 +707,61 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
           </section>
         )}
 
-        {/* ── Intro claim + subtle photo backdrop ──────────────── */}
+        {/* ── Intro claim — editorial split statement ──────────── */}
         <section className="intro" id="intro" aria-labelledby="introTitle">
-          <div className="intro-backdrop" aria-hidden="true">
-            <img
-              src="/images/store-interior-window.jpg"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <div className="wrap">
-            <p className="intro-eyebrow" data-reveal>
-              메종디아트카페
-            </p>
-            <h2 id="introTitle" data-reveal data-delay="50">
-              초록빛 통창 너머에서
-              <br />
-              브런치와 드로잉을 만나요
-            </h2>
-            <p className="intro-lead" data-reveal data-delay="100">
-              부산 기장 일광읍, 통창 너머 초록 풍경과 함께 브런치를 즐기고 드로잉으로 나만의 작품을 남기는
-              공간입니다. 월별 무료전시와 단체 체험도 함께 만나 보세요.
-            </p>
-            <div className="intro-ctas" data-reveal data-delay="150">
-              <BookingCta
-                bookingUrl={bookingUrl}
-                onMissing={onMissingBooking}
-                className="btn primary"
-              >
-                <Icon name="calendar" />
-                <span>네이버 예약</span>
-              </BookingCta>
-              <a className="btn soft" href="#explore">
-                <Icon name="coffee" />
-                <span>메뉴 · 체험 보기</span>
-              </a>
+          <div className="wrap intro-grid">
+            <div className="intro-text">
+              <p className="intro-eyebrow" data-reveal>
+                메종디아트카페
+              </p>
+              <h2 id="introTitle" data-reveal data-delay="50">
+                초록빛 통창 너머에서
+                <br />
+                브런치와 드로잉을 만나요
+              </h2>
+            </div>
+            <div className="intro-side">
+              <p className="intro-lead" data-reveal data-delay="100">
+                부산 기장 일광읍, 통창 너머 초록 풍경과 함께 브런치를 즐기고 드로잉으로 나만의 작품을 남기는
+                공간입니다. 월별 무료전시와 단체 체험도 함께 만나 보세요.
+              </p>
+              <div className="intro-ctas" data-reveal data-delay="150">
+                <BookingCta
+                  bookingUrl={bookingUrl}
+                  onMissing={onMissingBooking}
+                  className="btn primary"
+                >
+                  <Icon name="calendar" />
+                  <span>네이버 예약</span>
+                </BookingCta>
+                <a className="btn ghost" href="#explore">
+                  <Icon name="coffee" />
+                  <span>메뉴 · 체험 보기</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── Quick facts ───────────────────────────────────────── */}
+        {/* ── Quick facts — numeric band ────────────────────────── */}
         <section className="quickfacts" aria-label="운영 요약">
-          <div className="wrap quickfacts-grid">
-            {quickFacts.map((f, i) => (
-              <div key={f.title} className="qf" data-reveal data-delay={i * 60}>
-                <Icon name={f.icon} />
-                <div className="qf-body">
-                  <strong>{f.title}</strong>
-                  <span>{f.sub}</span>
+          <div className="wrap">
+            <dl className="qf-band">
+              {quickFacts.map((f, i) => (
+                <div key={f.label} className="qf" data-reveal data-delay={i * 60}>
+                  <dt>{f.label}</dt>
+                  <dd>
+                    <span className="qf-value">{f.value}</span>
+                    <span className="qf-sub">{f.sub}</span>
+                  </dd>
                 </div>
-                <img
-                  className="qf-thumb"
-                  src={f.img}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            ))}
+              ))}
+            </dl>
           </div>
         </section>
 
-        {/* ── Emoji + photo pill marquee ────────────────────────── */}
-        <div className="marquee" aria-label="메종디아트카페 한눈에 보기">
-          <div className="marquee-track">
-            {[0, 1].map((gi) => (
-              <ul
-                key={gi}
-                className="marquee-group"
-                aria-hidden={gi === 1 ? 'true' : undefined}
-              >
-                {marqueeItems.map((m) => (
-                  <li key={m.key} className="marquee-pill">
-                    {m.img ? (
-                      <img
-                        className="marquee-thumb"
-                        src={m.img}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span aria-hidden="true">{m.emoji}</span>
-                    )}
-                    {m.label}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Space bento gallery + blurred photo backdrop ─────── */}
+        {/* ── Space bento gallery ──────────────────────────────── */}
         <section className="space" id="space" aria-labelledby="spaceTitle">
-          <div className="space-backdrop" aria-hidden="true">
-            <img src="/images/store-exterior.jpg" alt="" loading="lazy" decoding="async" />
-          </div>
           <div className="wrap">
             <header className="section-head">
               <h2 id="spaceTitle" data-reveal>
@@ -933,11 +842,10 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               hidden={!isBrunch}
             >
               <header className="panel-head">
-                <h2>브런치 카페</h2>
-                <p className="panel-line">좋은 재료로 정성껏 준비한 메뉴.</p>
+                <h2 className="panel-claim">좋은 재료로 정성껏 준비한 메뉴.</h2>
                 <p className="panel-body">
                   브런치 플레이트와 라이스·포케, 샌드위치·피자, 파스타부터 디저트와 음료까지
-                  준비되어 있습니다. 매장 메뉴판에 안내된 실제 메뉴를 그대로 정리했습니다.
+                  준비되어 있습니다. 매장 메뉴판에 안내된 메뉴와 가격을 그대로 정리했습니다.
                 </p>
               </header>
 
@@ -1001,10 +909,9 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               <p className="sample-note">
                 <Icon name="info" />
                 <span>
-                  매장에 게시된 <strong>실제 메뉴판 사진</strong>에서 메뉴명과 가격을 그대로
-                  옮겼습니다. 시즌·매장 사정에 따라 달라질 수 있으며, 상단 <strong>관리</strong>에서
-                  언제든 추가·수정·숨김할 수 있습니다.
-                  {hasSample && ' ‘예시 항목’ 표시가 있는 메뉴는 관리자에서 실제 메뉴로 바꿔 주세요.'}
+                  매장 메뉴판에 안내된 메뉴와 가격을 그대로 정리했습니다. 시즌·매장 사정에 따라 달라질 수
+                  있어요.
+                  {hasSample && ' ‘예시 항목’ 표시가 있는 메뉴는 실제 운영 메뉴로 준비 중입니다.'}
                 </span>
               </p>
 
@@ -1119,8 +1026,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 />
                 <div className="draw-head-veil" aria-hidden="true" />
                 <div className="draw-head-content">
-                  <h2>드로잉 &amp; 힐링아트</h2>
-                  <p className="panel-line">캔버스에 색을 채우며 온전히 몰입하는 시간.</p>
+                  <p className="panel-kicker">드로잉 &amp; 힐링아트</p>
+                  <h2>캔버스에 색을 채우며<br />온전히 몰입하는 시간.</h2>
                   <p className="panel-body">
                     힐링아트 체험부터 원데이 클래스, 스페셜 프로그램까지 취향에 맞게 선택할 수
                     있습니다.
@@ -1231,9 +1138,6 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
 
         {/* ── Monthly free exhibition & events archive ─────────── */}
         <section id="events" className="events-section" aria-labelledby="eventsTitle">
-          <div className="events-backdrop" aria-hidden="true">
-            <img src="/images/event-mini-drawing.jpg" alt="" loading="lazy" decoding="async" />
-          </div>
           <div className="wrap">
             <header className="section-head">
               <h2 id="eventsTitle" data-reveal>
@@ -1463,11 +1367,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
           </div>
         </section>
 
-        {/* ── Visit & guide (cream band + photo texture) ───────── */}
+        {/* ── Visit & guide (cream band) ───────────────────────── */}
         <section className="visit" id="visit" aria-labelledby="visitTitle">
-          <div className="visit-texture" aria-hidden="true">
-            <img src="/images/store-front.jpg" alt="" loading="lazy" decoding="async" />
-          </div>
           <div className="wrap">
             <header className="section-head">
               <h2 id="visitTitle" data-reveal>
@@ -1643,11 +1544,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
           </div>
         </section>
 
-        {/* ── Closing CTA + footer (soft green/cream + photo texture) ── */}
+        {/* ── Closing CTA + footer (deep green) ──────────────── */}
         <footer className="closing-footer">
-          <div className="closing-photo" aria-hidden="true">
-            <img src="/images/store-interior-wide.jpg" alt="" loading="lazy" decoding="async" />
-          </div>
           <div className="closing-cta" data-reveal>
             <p className="closing-eyebrow">{brandEn} · 부산 기장 일광</p>
             <h2 className="closing-line">
@@ -1695,8 +1593,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               </nav>
             </div>
             <p className="foot-note">
-              메종디아트카페 · 실제 매장·메뉴·드로잉·전시 사진을 반영한 홈페이지입니다. 메뉴·가격·전시·
-              이벤트·예약 정보는 관리자 화면에서 수정할 수 있습니다.
+              © 2026 MAISON D&apos;ART · 부산광역시 기장군 일광읍 기장대로 1047-7 · {phoneText}
             </p>
           </div>
         </footer>
