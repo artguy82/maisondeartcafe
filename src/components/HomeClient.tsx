@@ -104,7 +104,7 @@ function PhotoRail({
   hint?: string;
 }) {
   return (
-    <div className="rail-block" aria-label={caption}>
+    <div className="rail-block" aria-label={caption} data-reveal>
       <div className="rail-head">
         <h3 className="rail-title">{heading}</h3>
         <p className="rail-hint">{hint}</p>
@@ -646,8 +646,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
         {highlightPicks.length > 0 && (
           <section className="highlight" id="highlight" aria-labelledby="hlTitle">
             <div className="wrap">
-              <div className="hl-shell" data-reveal>
-                <div className="hl-head">
+              <div className="hl-shell">
+                <div className="hl-head" data-reveal>
                   <div>
                     <p className="hl-live">
                       <span className="live-dot" aria-hidden="true" />
@@ -667,11 +667,13 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                   role="list"
                   aria-label="지금 진행 중인 전시와 이벤트"
                 >
-                  {highlightPicks.map((it) => (
+                  {highlightPicks.map((it, idx) => (
                     <a
                       key={it.id}
                       role="listitem"
                       href={`#ev-${it.id}`}
+                      data-reveal
+                      data-delay={80 + idx * 90}
                       className={`hl-card ${it.image_url ? 'has-photo' : ''}`}
                       aria-label={`${it.title} — 전시·이벤트에서 보기`}
                     >
@@ -839,7 +841,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               aria-labelledby="tab-brunch"
               hidden={!isBrunch}
             >
-              <header className="panel-head">
+              <header className="panel-head" data-reveal>
                 <h2 className="panel-claim">좋은 재료로 정성껏 준비한 메뉴.</h2>
                 <p className="panel-body">
                   브런치 플레이트와 라이스·포케, 샌드위치·피자, 파스타부터 디저트와 음료까지
@@ -1014,7 +1016,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               aria-labelledby="tab-drawing"
               hidden={isBrunch}
             >
-              <header className="draw-head">
+              <header className="draw-head" data-reveal>
                 <img
                   className="draw-head-img"
                   src="/images/drawing-gallery-easels.jpg"
@@ -1378,7 +1380,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
             </header>
 
             <div className="visit-grid">
-              <article className="visit-card is-wide" data-reveal>
+              <article className="visit-card is-wide" data-reveal data-delay="0">
                 <h3>
                   <Icon name="calendar" />
                   예약 · 단체 문의
@@ -1408,7 +1410,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 </div>
               </article>
 
-              <article className="visit-card is-wide" data-reveal data-delay="70">
+              <article className="visit-card is-wide" data-reveal data-delay="60">
                 <h3>
                   <Icon name="map-pin" />
                   주소 &amp; 길찾기
@@ -1446,7 +1448,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 </div>
               </article>
 
-              <article className="visit-card" data-reveal>
+              <article className="visit-card" data-reveal data-delay="120">
                 <h3>
                   <Icon name="clock" />
                   운영 시간
@@ -1471,7 +1473,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 </dl>
               </article>
 
-              <article className="visit-card" data-reveal data-delay="70">
+              <article className="visit-card" data-reveal data-delay="180">
                 <h3>
                   <Icon name="car" />
                   주차
@@ -1486,7 +1488,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 </p>
               </article>
 
-              <article className="visit-card is-wide" data-reveal data-delay="140">
+              <article className="visit-card is-wide" data-reveal data-delay="240">
                 <h3>
                   <Icon name="pencil" />
                   드로잉 체험 안내
@@ -1527,8 +1529,8 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
               </a>
             </div>
             <div className="faq-list">
-              {faqItems.map((f) => (
-                <details key={f.q} className="faq-item">
+              {faqItems.map((f, idx) => (
+                <details key={f.q} className="faq-item" data-reveal data-delay={idx * 45}>
                   <summary>
                     {f.q}
                     <Icon name="chevron-right" />
@@ -1567,7 +1569,7 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
             </div>
           </div>
 
-          <div className="wrap foot">
+          <div className="wrap foot" data-reveal data-delay="80">
             <div className="foot-top">
               <div>
                 <p className="foot-brand">{brandEn}</p>

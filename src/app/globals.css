@@ -4015,3 +4015,1150 @@
   width: 16px;
   height: 16px;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V5 · 자연과 포근함(Nature & Coziness) + 섹션별 리듬 + 모바일 검수 반영
+   · art_director × 디자이너 합의(2026-12-21) → 코더 구현
+   · 따뜻한 린넨·오트·세이지·딥 포레스트·웜 에스프레소로 섹션 색 리듬 교차
+   · 상단바·탭바·하단바 불투명 웜 표면(블러 제거) · 12px 미만 글자 0 · 44px 터치 타깃
+   · 섹션마다 다른 스크롤 리빌(수평 드리프트 · 스태거 상승 · 갤러리 프레임 · 웜 다크 정착)
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* 자연·포근함 팔레트 (라이트) — 대비 실측 4.5:1 이상 */
+  --cozy-canvas: #faf6ee;      /* 햇살 머금은 린넨 */
+  --cozy-linen: #f4eee2;       /* 따뜻한 오트 린넨 */
+  --cozy-oat: #efe5d3;         /* 오트·클레이 밴드 */
+  --cozy-sage: #e7eee5;        /* 부드러운 세이지 미스트 */
+  --cozy-sage-2: #dce8d8;      /* 세이지 필 */
+  --cozy-moss: #f1f4ea;        /* 연한 모스 페이퍼 */
+  --cozy-brunch: #f4ebda;      /* 브런치 오트 크림 */
+  --cozy-card: #fdfbf6;        /* 웜 크림 카드 */
+  --cozy-line: #e4dac8;        /* 따뜻한 헤어라인 */
+  --cozy-line-2: #d6c8b1;
+  --cozy-ink: #1e1b17;         /* 웜 에스프레소 잉크 (15.9:1 on linen) */
+  --cozy-ink-2: #4a443a;       /* 8.9:1 on linen */
+  --cozy-muted: #6b6458;       /* 5.4:1 on linen · 4.8:1 on oat */
+  --cozy-forest: #3f6b52;      /* 브랜드 딥 포레스트 */
+  --cozy-forest-deep: #2f5741; /* 밝은 표면 위 포인트 텍스트 (7.6:1 on linen) */
+  --cozy-sage-bright: #9cc8a8; /* 어두운 표면 위 포인트 (9.5:1) */
+  --cozy-espresso-dark: #1b1714;  /* 드로잉·FAQ 웜 다크 */
+  --cozy-espresso-card: #24201c;
+  --cozy-espresso-card-2: #2c2622;
+  --cozy-forest-dark: #122019;    /* 단체 섹션 딥 포레스트 블록 */
+  --cozy-forest-card: #1b2c22;
+  --cozy-cream: #f5efe3;       /* 어두운 표면 위 글자 (15.5:1) */
+  --cozy-cream-2: #c4bbab;     /* 어두운 표면 보조 (9.4:1) */
+  --cozy-cream-3: #b7c2b8;     /* 포레스트 다크 보조 (9.2:1) */
+  --cozy-bar: #fbf7ef;         /* 불투명 상단·하단 바 표면 */
+  --cozy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 기존 공용 토큰(관리자·Tailwind 포함)을 같은 따뜻한 팔레트로 연결 */
+  --canvas: 250 246 238;
+  --surface: 253 251 246;
+  --surface-2: 243 237 226;
+  --fill: 243 237 226;
+  --fill-strong: 233 224 209;
+  --ink: 30 27 23;
+  --ink-2: 74 68 58;
+  --muted: 107 100 88;
+  --faint: 142 131 115;
+  --line: #e6dccb;
+  --line-strong: 209 199 182;
+  --accent: 47 87 65;
+  --accent-press: 40 74 55;
+  --accent-text: 47 87 65;
+  --accent-soft: 231 238 229;
+  --accent-soft-2: 217 229 216;
+  --green-rgb: 63 107 82;
+  --green-soft-rgb: 231 238 229;
+  --green-bright-rgb: 156 200 168;
+  --cream-rgb: 250 246 238;
+  --cream: #faf6ee;
+  --cream-2: #efe5d3;
+  --green: #2f5741;
+  --green-soft: #e3ede0;
+  --green-bright: #9cc8a8;
+  --black-section: #122019;
+  --black-card: #1b2c22;
+  --panel-bg: #1b1714;
+  --panel-card: #24201c;
+  --panel-card-2: #2c2622;
+  --panel-line: rgba(245, 239, 227, 0.14);
+  --panel-ink: #f5efe3;
+  --panel-ink-2: rgba(245, 239, 227, 0.82);
+  --panel-ink-3: rgba(245, 239, 227, 0.72);
+  --on-dark: #f5efe3;
+  --on-dark-2: rgba(245, 239, 227, 0.82);
+  --on-dark-3: rgba(245, 239, 227, 0.72);
+  --glass: #fbf7ef;
+  --card-veil: linear-gradient(
+    90deg,
+    rgba(253, 251, 246, 0.98) 0%,
+    rgba(253, 251, 246, 0.92) 42%,
+    rgba(253, 251, 246, 0.28) 100%
+  );
+  --closing-bg: #3f6b52;
+  --shadow-xs: 0 1px 2px rgba(30, 27, 23, 0.06);
+  --shadow-sm: 0 2px 10px rgba(30, 27, 23, 0.06), 0 16px 38px -22px rgba(30, 27, 23, 0.22);
+  --shadow-lg: 0 20px 50px rgba(20, 16, 12, 0.3);
+  --focus: #2f5741;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: 18 22 20;
+    --surface: 27 33 29;
+    --surface-2: 24 29 26;
+    --fill: 30 36 32;
+    --fill-strong: 40 48 42;
+    --ink: 245 241 232;
+    --ink-2: 213 208 198;
+    --muted: 168 162 152;
+    --faint: 142 136 126;
+    --line: rgba(245, 241, 232, 0.12);
+    --line-strong: 66 72 66;
+    --accent: 156 200 168;
+    --accent-press: 130 176 144;
+    --accent-text: 156 200 168;
+    --accent-soft: 26 37 30;
+    --accent-soft-2: 34 49 39;
+    --green-rgb: 156 200 168;
+    --green-soft-rgb: 26 37 30;
+    --green-bright-rgb: 156 200 168;
+    --cream-rgb: 23 20 15;
+    --cream: #17140f;
+    --cream-2: #221d16;
+    --green: #9cc8a8;
+    --green-soft: #1a251e;
+    --green-bright: #9cc8a8;
+    --cozy-canvas: #121712;
+    --cozy-linen: #18201a;
+    --cozy-oat: #1f261f;
+    --cozy-sage: #18211b;
+    --cozy-sage-2: #213026;
+    --cozy-moss: #151c17;
+    --cozy-brunch: #1a211b;
+    --cozy-card: #1d2620;
+    --cozy-line: rgba(245, 241, 232, 0.12);
+    --cozy-line-2: rgba(245, 241, 232, 0.2);
+    --cozy-ink: #f5f1e8;
+    --cozy-ink-2: #d5d0c6;
+    --cozy-muted: #a8a296;
+    --cozy-forest: #8cc49e;
+    --cozy-forest-deep: #9cc8a8;
+    --cozy-forest-dark: #101a14;
+    --cozy-forest-card: #16261d;
+    --cozy-espresso-dark: #14110f;
+    --cozy-espresso-card: #1e1a17;
+    --cozy-bar: #171e19;
+    --closing-bg: #2c4d3a;
+    --glass: #171e19;
+    --card-veil: linear-gradient(
+      90deg,
+      rgba(29, 38, 32, 0.97) 0%,
+      rgba(29, 38, 32, 0.9) 42%,
+      rgba(29, 38, 32, 0.28) 100%
+    );
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+    --focus: #9cc8a8;
+  }
+}
+
+/* ── 공통: 배경·스크롤 안전 여백 ─────────────────────────────── */
+html {
+  scroll-padding-bottom: 92px;
+}
+body {
+  background: var(--cozy-canvas);
+  color: var(--cozy-ink);
+}
+
+/* ── 고정 바: 불투명 웜 표면(블러 제거) ──────────────────────── */
+.topbar,
+.topbar-glass {
+  background: var(--cozy-bar);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--cozy-line);
+}
+.topbar-scrolled {
+  box-shadow: 0 10px 26px -20px rgba(30, 23, 16, 0.45);
+  border-color: var(--cozy-line) !important;
+}
+.brand {
+  min-height: 44px;
+  justify-content: center;
+}
+.brand-name {
+  color: var(--cozy-ink);
+}
+.brand-sub {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--cozy-muted);
+  letter-spacing: -0.005em;
+}
+.nav-link {
+  color: var(--cozy-ink-2);
+}
+.mode-btn {
+  min-width: 44px;
+  color: var(--cozy-muted);
+}
+.mode-btn:hover {
+  color: var(--cozy-ink);
+}
+.cat-tabs-wrap {
+  background: var(--cozy-bar);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--cozy-line);
+}
+.cat-tabs {
+  background: var(--cozy-oat);
+}
+.cat-tab {
+  color: var(--cozy-ink-2);
+}
+.cat-tab.is-active {
+  background: var(--cozy-ink);
+  color: var(--cozy-bar);
+}
+.cta-bar {
+  background: var(--cozy-bar);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid var(--cozy-line);
+  box-shadow: 0 -10px 30px -18px rgba(30, 23, 16, 0.4);
+}
+.cta-bar .btn.soft {
+  background: var(--cozy-oat);
+  color: var(--cozy-ink);
+}
+
+/* ── Hero — 포레스트 나이트 + 로드 모션 ──────────────────────── */
+.hero-frame {
+  background: #0b0f0c;
+}
+.hero-photo {
+  object-position: 50% 56%;
+}
+.hero-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 14, 10, 0.52) 0%,
+    rgba(8, 14, 10, 0.14) 26%,
+    rgba(8, 14, 10, 0.36) 56%,
+    rgba(10, 15, 11, 0.9) 100%
+  );
+}
+.hero-wordmark {
+  color: rgba(247, 241, 231, 0.92);
+}
+.hero-wordmark-ko {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: rgba(247, 241, 231, 0.82);
+}
+.hero-eyebrow {
+  color: #e7efdf;
+}
+.hero-lead {
+  color: rgba(250, 246, 238, 0.9);
+}
+.hero-ctas .btn.primary {
+  background: var(--cozy-cream);
+  color: var(--cozy-ink);
+}
+.hero-ctas .btn.primary:hover {
+  background: #fdfbf6;
+}
+.hero-ctas .btn.white {
+  background: rgba(24, 30, 24, 0.42);
+  color: var(--cozy-cream);
+  box-shadow: inset 0 0 0 1.5px rgba(247, 241, 231, 0.62);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.hero-ctas .btn.white:hover {
+  background: rgba(24, 30, 24, 0.58);
+}
+.hero-scroll {
+  background: rgba(24, 30, 24, 0.46);
+  color: var(--cozy-cream);
+  box-shadow: inset 0 0 0 1px rgba(247, 241, 231, 0.34);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@keyframes cozyHeroLine {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.js-reveal .hero-content > * {
+  animation: cozyHeroLine 0.9s var(--cozy-ease) both;
+}
+.js-reveal .hero-content > *:nth-child(1) {
+  animation-delay: 0.08s;
+}
+.js-reveal .hero-content > *:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.js-reveal .hero-content > *:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.js-reveal .hero-content > *:nth-child(4) {
+  animation-delay: 0.3s;
+}
+.js-reveal .hero-content > *:nth-child(5) {
+  animation-delay: 0.4s;
+}
+
+/* ── Highlight — 세이지 미스트 밴드 + 수평 드리프트 ──────────── */
+.highlight {
+  background: var(--cozy-sage);
+  padding: clamp(26px, 4vw, 48px) 0 clamp(30px, 4.4vw, 54px);
+  border-bottom: 1px solid rgba(47, 87, 65, 0.08);
+}
+.hl-shell {
+  background: transparent;
+}
+.hl-live {
+  color: var(--cozy-forest-deep);
+}
+.live-dot {
+  background: var(--cozy-forest-deep);
+  box-shadow: 0 0 0 4px rgba(47, 87, 65, 0.16);
+  animation: cozyBreath 3.2s ease-in-out infinite;
+}
+@keyframes cozyBreath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.hl-more {
+  color: var(--cozy-ink-2);
+}
+.hl-more:hover {
+  color: var(--cozy-ink);
+}
+.hl-card {
+  background: var(--cozy-card);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+  box-shadow: 0 18px 34px -28px rgba(30, 23, 16, 0.42);
+}
+.hl-tag {
+  background: var(--cozy-sage-2);
+  color: var(--cozy-forest-deep);
+  font-size: 12px;
+}
+.hl-go {
+  font-size: 12px;
+  color: var(--cozy-muted);
+}
+.js-reveal .highlight [data-reveal] {
+  transition:
+    opacity 0.8s var(--cozy-ease),
+    transform 0.8s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .highlight [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(30px, 8px, 0);
+}
+.js-reveal .highlight [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Intro — 따뜻한 린넨 + 우측 드리프트 ─────────────────────── */
+.intro {
+  background: var(--cozy-canvas);
+  padding: clamp(64px, 9vw, 128px) 0 clamp(40px, 6vw, 76px);
+}
+.intro-eyebrow {
+  color: var(--cozy-forest-deep);
+}
+.intro h2 {
+  color: var(--cozy-ink);
+}
+.intro-lead {
+  color: var(--cozy-ink-2);
+}
+.intro .btn.ghost {
+  box-shadow: inset 0 0 0 1.5px var(--cozy-line-2);
+  color: var(--cozy-ink);
+}
+.intro .btn.ghost:hover {
+  background: var(--cozy-linen);
+}
+.js-reveal .intro-side [data-reveal] {
+  transition:
+    opacity 0.85s var(--cozy-ease),
+    transform 0.85s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .intro-side [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(24px, 10px, 0);
+}
+.js-reveal .intro-side [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── QuickFacts — 오트·클레이 밴드 + 스태거 상승 ─────────────── */
+.quickfacts {
+  background: var(--cozy-oat);
+  padding: clamp(36px, 5.4vw, 64px) 0;
+  border-bottom: 1px solid rgba(47, 87, 65, 0.08);
+}
+.qf-band {
+  border-top-color: rgba(30, 27, 23, 0.14);
+  border-bottom-color: rgba(30, 27, 23, 0.14);
+}
+.qf {
+  border-left-color: rgba(30, 27, 23, 0.1);
+}
+.qf dt {
+  color: var(--cozy-ink);
+}
+.qf dd.qf-val {
+  color: var(--cozy-forest-deep);
+  transform-origin: left bottom;
+  transition: transform 0.95s var(--cozy-ease);
+}
+.qf dd.qf-sub {
+  color: var(--cozy-muted);
+}
+.js-reveal .qf:not(.is-in) .qf-val {
+  transform: scale(0.92);
+}
+
+/* ── Section heads ───────────────────────────────────────────── */
+.section-head::before {
+  background: var(--cozy-forest-deep);
+}
+.section-head h2 {
+  color: var(--cozy-ink);
+}
+.section-line {
+  color: var(--cozy-ink-2);
+}
+
+/* ── Space — 연한 모스 페이퍼 + 좌우 교차 드리프트 갤러리 ────── */
+.space {
+  background: var(--cozy-moss);
+  padding: clamp(64px, 9vw, 120px) 0 clamp(56px, 8vw, 100px);
+}
+.store-grid figcaption {
+  background: var(--cozy-card);
+  color: var(--cozy-ink);
+  font-size: 12px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 8px 18px -12px rgba(30, 23, 16, 0.5);
+}
+.js-reveal .store-grid figure[data-reveal] {
+  transition:
+    opacity 0.9s var(--cozy-ease),
+    transform 0.9s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .store-grid figure[data-reveal]:nth-child(odd):not(.is-in) {
+  opacity: 0;
+  transform: translate3d(-20px, 18px, 0);
+}
+.js-reveal .store-grid figure[data-reveal]:nth-child(even):not(.is-in) {
+  opacity: 0;
+  transform: translate3d(20px, 18px, 0);
+}
+.js-reveal .store-grid figure[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+.js-reveal .store-grid figure img {
+  transition: transform 0.95s var(--cozy-ease);
+}
+.js-reveal .store-grid figure:not(.is-in) img {
+  transform: scale(1.07);
+}
+
+/* ── Explore — 브런치(오트 크림) / 드로잉(웜 에스프레소 다크) ── */
+.explore {
+  background: var(--cozy-canvas);
+  padding: clamp(40px, 6vw, 76px) 0 clamp(40px, 6vw, 80px);
+}
+.cat-panel {
+  margin-top: 16px;
+}
+.brunch-panel {
+  background: var(--cozy-brunch);
+  padding: clamp(18px, 2.8vw, 30px) clamp(16px, 2.6vw, 28px) clamp(22px, 3.4vw, 36px);
+  border: 1px solid rgba(47, 87, 65, 0.08);
+}
+.panel-head {
+  padding: 4px 0 16px;
+}
+.panel-claim {
+  color: var(--cozy-ink);
+}
+.panel-body {
+  color: var(--cozy-ink-2);
+}
+.brunch-mood figure {
+  background: var(--cozy-oat);
+}
+.brunch-mood img {
+  object-position: center 28%;
+}
+.brunch-mood figcaption {
+  background: rgba(28, 23, 18, 0.86);
+  color: #f7f2e8;
+  font-size: 12px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.brunch-chips {
+  margin: 0;
+  padding: 2px 0 12px;
+}
+.chip {
+  background: rgba(253, 251, 246, 0.78);
+  color: var(--cozy-ink-2);
+  border: 1px solid rgba(47, 87, 65, 0.12);
+}
+.chip.is-active {
+  background: var(--cozy-ink);
+  color: var(--cozy-bar);
+  border-color: transparent;
+}
+.chip .chip-count {
+  font-size: 12px;
+  color: var(--cozy-muted);
+}
+.chip.is-active .chip-count {
+  color: var(--cozy-bar);
+  opacity: 0.82;
+}
+.brunch-hint {
+  color: var(--cozy-muted);
+}
+.brunch-hint .glyph {
+  color: var(--cozy-forest-deep);
+}
+.sample-note {
+  border-top-color: rgba(47, 87, 65, 0.14);
+  color: var(--cozy-muted);
+}
+.rail-hint {
+  color: var(--cozy-muted);
+}
+.photo-card {
+  background: var(--cozy-oat);
+}
+.photo-card figcaption {
+  background: rgba(28, 23, 18, 0.86);
+  color: #f7f2e8;
+  font-size: 12px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.rec-card {
+  background: var(--cozy-card);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+}
+.rec-thumb {
+  background: var(--cozy-oat);
+}
+.rec-thumb-empty {
+  background: var(--cozy-sage-2);
+}
+.rec-thumb-empty span {
+  color: var(--cozy-forest-deep);
+  opacity: 0.8;
+}
+.rec-body h3 {
+  color: var(--cozy-ink);
+}
+.rec-body p {
+  color: var(--cozy-ink-2);
+}
+.rec-group {
+  color: var(--cozy-muted);
+}
+.tag-chip,
+.tag-chip.sm {
+  background: var(--cozy-sage-2);
+  color: var(--cozy-forest-deep);
+  font-size: 12px;
+}
+.menu-group {
+  background: var(--cozy-card);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+}
+.menu-row {
+  border-top-color: var(--cozy-line);
+}
+.group-title {
+  color: var(--cozy-ink);
+}
+.group-title .glyph {
+  color: var(--cozy-forest-deep);
+}
+.group-count {
+  background: var(--cozy-linen);
+  color: var(--cozy-muted);
+}
+.menu-price {
+  background: var(--cozy-linen);
+  color: var(--cozy-ink-2);
+}
+.menu-desc {
+  color: var(--cozy-ink-2);
+}
+.menu-thumb {
+  background: var(--cozy-oat);
+}
+.menu-thumb-empty {
+  background: var(--cozy-sage-2);
+  color: var(--cozy-forest-deep);
+}
+.js-reveal .brunch-panel .rec-card[data-reveal] {
+  transition:
+    opacity 0.75s var(--cozy-ease),
+    transform 0.75s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .brunch-panel .rec-card[data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.99);
+}
+.js-reveal .brunch-panel .rec-card[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* 드로잉 패널 — 웜 에스프레소 다크 스튜디오 */
+.drawing-panel {
+  background: var(--cozy-espresso-dark);
+  color: var(--cozy-cream);
+  padding: clamp(18px, 2.8vw, 32px) clamp(16px, 3vw, 36px) clamp(24px, 4vw, 44px);
+  border: 1px solid rgba(245, 239, 227, 0.08);
+}
+.draw-head {
+  background: var(--cozy-espresso-card);
+}
+.draw-head-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 16, 12, 0.08) 0%,
+    rgba(20, 16, 12, 0.5) 52%,
+    rgba(20, 16, 12, 0.95) 100%
+  );
+}
+.draw-head-content h2 {
+  color: var(--cozy-cream);
+}
+.panel-kicker {
+  color: var(--cozy-sage-bright);
+}
+.draw-head-content .panel-body {
+  color: rgba(245, 239, 227, 0.84);
+}
+.drawing-banner li {
+  background: var(--cozy-espresso-card);
+  color: var(--cozy-cream);
+  border: 1px solid rgba(245, 239, 227, 0.09);
+}
+.drawing-banner .glyph {
+  color: var(--cozy-sage-bright);
+}
+.drawing-sub {
+  color: rgba(245, 239, 227, 0.76);
+}
+.drawing-panel .rail-title {
+  color: var(--cozy-cream);
+}
+.drawing-panel .rail-hint {
+  color: var(--cozy-cream-2);
+}
+.drawing-panel .photo-card {
+  background: var(--cozy-espresso-card);
+}
+.drawing-panel .group-title {
+  color: var(--cozy-cream);
+}
+.drawing-panel .group-title .glyph {
+  color: var(--cozy-sage-bright);
+}
+.drawing-panel .group-count {
+  background: rgba(245, 239, 227, 0.14);
+  color: var(--cozy-cream);
+}
+.draw-card {
+  background: var(--cozy-espresso-card);
+  border: 1px solid rgba(245, 239, 227, 0.09);
+}
+.draw-card h4 {
+  color: var(--cozy-cream);
+}
+.draw-card p {
+  color: rgba(245, 239, 227, 0.82);
+}
+.draw-thumb {
+  background: var(--cozy-espresso-card-2);
+}
+.draw-thumb-empty {
+  background: linear-gradient(135deg, var(--cozy-espresso-card-2), var(--cozy-espresso-card));
+}
+.card-price {
+  color: var(--cozy-cream);
+}
+.panel-cta {
+  background: var(--cozy-espresso-card);
+  border: 1px solid rgba(245, 239, 227, 0.08);
+}
+.panel-cta p {
+  color: rgba(245, 239, 227, 0.82);
+}
+.drawing-panel .panel-cta .btn.primary {
+  background: var(--cozy-cream);
+  color: var(--cozy-ink);
+}
+.drawing-panel .panel-cta .btn.soft {
+  color: var(--cozy-cream);
+  box-shadow: inset 0 0 0 1.5px rgba(245, 239, 227, 0.28);
+}
+.drawing-panel .empty {
+  background: var(--cozy-espresso-card);
+}
+.drawing-panel .empty p {
+  color: var(--cozy-cream-2);
+}
+.js-reveal .drawing-panel .draw-card[data-reveal] {
+  transition:
+    opacity 0.8s var(--cozy-ease),
+    transform 0.8s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .drawing-panel .draw-card[data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0) scale(0.975);
+}
+.js-reveal .drawing-panel .draw-card[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Events — 세이지 갤러리 밴드 + 프레임 리빌 ───────────────── */
+.events-section {
+  background: var(--cozy-sage);
+  padding: clamp(64px, 9vw, 120px) 0 clamp(56px, 8vw, 104px);
+}
+.exhibit-card {
+  background: var(--cozy-card);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+}
+.exhibit-card > img {
+  background: var(--cozy-oat);
+}
+.exhibit-body .eyebrow {
+  color: var(--cozy-forest-deep);
+}
+.exhibit-body h3 {
+  color: var(--cozy-ink);
+}
+.exhibit-sub {
+  color: var(--cozy-forest-deep);
+}
+.exhibit-desc {
+  color: var(--cozy-ink-2);
+}
+.event-card {
+  background: var(--cozy-card);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+}
+.event-poster {
+  background: var(--cozy-oat);
+}
+.event-badge {
+  background: var(--cozy-card);
+  color: var(--cozy-ink);
+  font-size: 12px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 6px 14px -10px rgba(30, 23, 16, 0.5);
+}
+.event-body h3 {
+  color: var(--cozy-ink);
+}
+.event-body p {
+  color: var(--cozy-ink-2);
+}
+.event-body p.event-price {
+  color: var(--cozy-forest-deep);
+}
+.event-poster-empty {
+  background: var(--cozy-oat);
+  color: var(--cozy-muted);
+}
+.js-reveal .events-section .exhibit-card[data-reveal] {
+  transition:
+    opacity 0.9s var(--cozy-ease),
+    transform 0.9s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .events-section .exhibit-card[data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(-26px, 14px, 0);
+}
+.js-reveal .events-section .exhibit-card[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+.js-reveal .events-section .event-card[data-reveal] {
+  transition:
+    opacity 0.8s var(--cozy-ease),
+    transform 0.8s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .events-section .event-card[data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0) scale(0.985);
+}
+.js-reveal .events-section .event-card[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Group — 딥 포레스트 다크 블록 + 무게감 있는 정착 ────────── */
+.group {
+  margin-top: 0;
+  background: var(--cozy-forest-dark);
+  color: var(--cozy-cream);
+}
+.group-kicker {
+  color: var(--cozy-sage-bright);
+}
+.group-head h2 {
+  color: var(--cozy-cream);
+}
+.group-lead {
+  color: var(--cozy-cream-3);
+}
+.group-pills {
+  border-top-color: rgba(245, 239, 227, 0.18);
+}
+.group-pills li {
+  border-bottom-color: rgba(245, 239, 227, 0.18);
+  color: rgba(245, 239, 227, 0.92);
+}
+.group-pills .glyph {
+  color: var(--cozy-sage-bright);
+}
+.group-program {
+  background: var(--cozy-forest-card);
+  border: 1px solid rgba(245, 239, 227, 0.09);
+}
+.gp-label {
+  font-size: 0.8125rem;
+  color: var(--cozy-sage-bright);
+}
+.group-program h3 {
+  color: var(--cozy-cream);
+}
+.group-program p {
+  color: var(--cozy-cream-3);
+}
+.group-photo {
+  background: var(--cozy-forest-card);
+}
+.group-photo figcaption {
+  background: rgba(16, 26, 20, 0.88);
+  color: var(--cozy-cream);
+  font-size: 12px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.inquiry {
+  background: var(--cozy-card);
+  color: var(--cozy-ink);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+  --canvas: 253 251 246;
+  --surface: 253 251 246;
+  --surface-2: 243 237 226;
+  --fill: 243 237 226;
+  --fill-strong: 233 224 209;
+  --ink: 30 27 23;
+  --ink-2: 74 68 58;
+  --muted: 107 100 88;
+  --faint: 142 131 115;
+  --line: #e6dccb;
+  --line-strong: 209 199 182;
+  --green: #2f5741;
+  --green-soft: #e3ede0;
+  --green-bright: #2f5741;
+}
+.inquiry h3 {
+  color: var(--cozy-ink);
+}
+.inquiry > p {
+  color: var(--cozy-ink-2);
+}
+.inquiry-hint {
+  color: var(--cozy-muted);
+}
+.js-reveal .group .group-program[data-reveal] {
+  transition:
+    opacity 0.85s var(--cozy-ease),
+    transform 0.85s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .group .group-program[data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+}
+.js-reveal .group .group-program[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+.js-reveal .group .group-photo[data-reveal] img {
+  transition: transform 1.1s var(--cozy-ease);
+}
+.js-reveal .group .group-photo[data-reveal]:not(.is-in) img {
+  transform: scale(1.06);
+}
+
+/* ── Visit — 오트·클레이 밴드 + 스태거 카드 상승 ─────────────── */
+.visit {
+  background: var(--cozy-oat);
+  padding: clamp(64px, 9vw, 120px) 0;
+}
+.visit-card {
+  background: var(--cozy-card);
+  border: 1px solid rgba(47, 87, 65, 0.1);
+  box-shadow: 0 22px 38px -36px rgba(30, 23, 16, 0.5);
+}
+.visit-card h3 {
+  color: var(--cozy-muted);
+}
+.visit-card h3 .glyph {
+  color: var(--cozy-forest-deep);
+}
+.visit-card p {
+  color: var(--cozy-ink-2);
+}
+.contact-phone,
+.address-text {
+  color: var(--cozy-ink);
+}
+.place-note {
+  background: var(--cozy-sage);
+  color: var(--cozy-ink-2);
+}
+.place-note .glyph {
+  color: var(--cozy-forest-deep);
+}
+.info-list dt {
+  color: var(--cozy-muted);
+}
+.info-list dd {
+  color: var(--cozy-ink);
+}
+.guide-list li {
+  color: var(--cozy-ink-2);
+}
+.guide-list .glyph {
+  color: var(--cozy-forest-deep);
+}
+.visit .btn.ghost {
+  box-shadow: inset 0 0 0 1.5px var(--cozy-line-2);
+  color: var(--cozy-ink);
+}
+.visit .btn.ghost:hover {
+  background: var(--cozy-linen);
+}
+.visit .btn.soft {
+  background: var(--cozy-oat);
+  color: var(--cozy-ink);
+}
+
+/* ── FAQ — 웜 에스프레소 다크 + 차분한 아코디언 리빌 ─────────── */
+.faq {
+  background: var(--cozy-espresso-dark);
+  color: var(--cozy-cream);
+  padding: clamp(64px, 9vw, 120px) 0 clamp(76px, 10vw, 128px);
+}
+.faq-head h2 {
+  color: var(--cozy-cream);
+}
+.faq-head a {
+  color: var(--cozy-cream);
+  min-height: 44px;
+}
+.faq-head a .glyph {
+  color: var(--cozy-sage-bright);
+}
+.faq-item {
+  border-top-color: rgba(245, 239, 227, 0.16);
+}
+.faq-item:last-child {
+  border-bottom-color: rgba(245, 239, 227, 0.16);
+}
+.faq-item summary {
+  color: var(--cozy-cream);
+}
+.faq-item summary .glyph {
+  color: var(--cozy-sage-bright);
+}
+.faq-a p {
+  color: var(--cozy-cream-2);
+}
+.faq-a a {
+  color: var(--cozy-cream);
+}
+.faq-item[open] .faq-a {
+  animation: cozyFaqOpen 0.34s var(--cozy-ease) both;
+}
+@keyframes cozyFaqOpen {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.js-reveal .faq-list [data-reveal] {
+  transition:
+    opacity 0.6s var(--cozy-ease),
+    transform 0.6s var(--cozy-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal .faq-list [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+.js-reveal .faq-list [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Closing footer — 딥 포레스트 그린 + 정착 ────────────────── */
+.closing-footer {
+  background: var(--closing-bg);
+  color: #f7f1e7;
+  padding: clamp(72px, 10vw, 132px) 0 calc(112px + env(safe-area-inset-bottom));
+}
+.closing-eyebrow {
+  color: rgba(247, 241, 231, 0.92);
+}
+.closing-line {
+  color: #f7f1e7;
+}
+.closing-footer .btn.primary {
+  background: var(--cozy-cream);
+  color: var(--cozy-ink);
+}
+.closing-footer .btn.white {
+  background: rgba(247, 241, 231, 0.12);
+  color: #f7f1e7;
+  box-shadow: inset 0 0 0 1.5px rgba(247, 241, 231, 0.5);
+}
+.foot {
+  border-top-color: rgba(247, 241, 231, 0.24);
+}
+.foot-brand {
+  color: #f7f1e7;
+}
+.foot p {
+  color: rgba(247, 241, 231, 0.92);
+}
+.foot-links a {
+  color: rgba(247, 241, 231, 0.94);
+  min-height: 44px;
+}
+.foot-note {
+  border-top-color: rgba(247, 241, 231, 0.2);
+  color: rgba(247, 241, 231, 0.9) !important;
+}
+
+/* ── 마이크로: 데스크톱 카드 호버 리프트 ─────────────────────── */
+@media (hover: hover) and (min-width: 900px) {
+  .js-reveal .hl-card[data-reveal].is-in:hover,
+  .js-reveal .brunch-panel .rec-card[data-reveal].is-in:hover,
+  .visit-card[data-reveal].is-in:hover {
+    transform: translateY(-3px);
+  }
+  .js-reveal .hl-card[data-reveal].is-in:hover,
+  .js-reveal .brunch-panel .rec-card[data-reveal].is-in:hover {
+    transition-duration: 0.25s;
+  }
+}
+
+/* ── 모바일 375×812 검수 반영 ─────────────────────────────────── */
+@media (max-width: 899px) {
+  .hero-photo {
+    object-position: 50% 42%;
+  }
+  .hero-frame {
+    min-height: clamp(540px, calc(100svh - var(--topbar-h)), 760px);
+  }
+}
+
+/* ── 접근성: 모션 최소화 ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal],
+  .js-reveal [data-reveal]:not(.is-in),
+  .js-reveal [data-reveal].is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .js-reveal .hero-content > *,
+  .js-reveal .hero-photo,
+  .live-dot,
+  .faq-item[open] .faq-a {
+    animation: none !important;
+  }
+  .js-reveal .store-grid figure:not(.is-in) img,
+  .js-reveal .group .group-photo[data-reveal]:not(.is-in) img,
+  .js-reveal .qf:not(.is-in) .qf-val {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V5 · 2차 폴리싱 — 봄(bom) 리뷰 반영 (RV-01, RV-02)
+   ══════════════════════════════════════════════════════════════════════════ */
+html {
+  scroll-padding-bottom: 100px;
+}
+.closing-footer {
+  padding-bottom: calc(124px + env(safe-area-inset-bottom));
+}
+.faq-a {
+  padding: 2px 0 24px;
+}
+.faq-a p {
+  padding-right: clamp(0px, 4vw, 40px);
+}
+@media (min-width: 900px) {
+  .closing-footer {
+    padding-bottom: clamp(28px, 4vw, 48px);
+  }
+}
