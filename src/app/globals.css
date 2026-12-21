@@ -3999,3 +3999,19 @@
 .faq {
   padding: clamp(64px, 9vw, 120px) 0;
 }
+
+/* ── 3차 마이크로: 공개 푸터에서 '관리자' 링크 제거, 상단 '관리'는 조용한 유틸리티 텍스트로 ── */
+.mode-btn {
+  background: transparent;
+  color: rgb(var(--muted));
+  font-weight: 600;
+  padding: 0 8px;
+}
+.mode-btn:hover {
+  color: rgb(var(--ink));
+  opacity: 1;
+}
+.mode-btn .glyph {
+  width: 16px;
+  height: 16px;
+}

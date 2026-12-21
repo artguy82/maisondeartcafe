@@ -1587,7 +1587,6 @@ export default function HomeClient({ items, settings }: HomeClientProps) {
                 <a href="#group">단체 체험</a>
                 <a href="#visit">오시는 길</a>
                 <a href="#faq">자주 묻는 질문</a>
-                <Link href="/admin">관리자</Link>
               </nav>
             </div>
             <p className="foot-note">
