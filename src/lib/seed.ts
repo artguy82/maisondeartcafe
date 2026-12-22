@@ -65,7 +65,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
 
 /**
  * Supabase 환경변수가 아직 없거나 연결에 실패했을 때 그대로 미리보기용으로 쓰는 시드 항목.
- * 브런치 57개 + 드로잉 15개 + 전시·이벤트 7개 = 79개. 모두 사장님이 공유한 실제 매장 메뉴판·프로그램 포스터 사진에서
+ * 브런치 57개 + 드로잉 16개 + 전시·이벤트 7개 = 80개. 모두 사장님이 공유한 실제 매장 메뉴판·프로그램 포스터 사진에서
  * 옮긴 내용이며, supabase-schema.sql 의 초기 insert 와 동일합니다.
  * 가격이 사진에 없는 항목은 price_text 를 비워 화면에 '가격 미정'으로 표시됩니다.
  */
@@ -864,6 +864,19 @@ export const SEED_ITEMS: MenuItem[] = [
     sort_order: 140,
   },
   {
+    id: 'seed-drawing-16',
+    category: 'drawing',
+    group_key: 'healing',
+    title: '벌룬독 아트토이 드로잉',
+    description: '나만의 취향과 패턴으로 꾸미는 신상 벌룬독 아트토이 드로잉 · 1인 1작업',
+    price_text: '38,000원',
+    tag: '신상',
+    image_url: '/images/drawing-balloon-dog.jpg',
+    is_visible: true,
+    is_sample: false,
+    sort_order: 145,
+  },
+  {
     id: 'seed-drawing-5',
     category: 'drawing',
     group_key: 'healing',
@@ -1167,7 +1180,7 @@ export const GALLERY: {
   ],
 };
 
-/** 관리자 편집 시트의 이미지 선택 목록 — public/images/ 의 실제 사진 58장 */
+/** 관리자 편집 시트의 이미지 선택 목록 — public/images/ 의 실제 사진 59장 */
 export const IMAGE_LIBRARY: { src: string; label: string }[] = [
   { src: '/images/exhibit-poster.jpg', label: '포유회 작품전 — 찰나의 순간, 영원의 기록 전시 포스터' },
   { src: '/images/event-mini-drawing.jpg', label: '브런치·음료 주문 시 미니드로잉 무료 체험' },
@@ -1205,6 +1218,7 @@ export const IMAGE_LIBRARY: { src: string; label: string }[] = [
   { src: '/images/drawing-texture-art.jpg', label: '백드롭 페인팅 질감' },
   { src: '/images/drawing-gallery-easels.jpg', label: '이젤에 걸린 작품들' },
   { src: '/images/drawing-bear-painting.jpg', label: '베어브릭 아트토이 드로잉' },
+  { src: '/images/drawing-balloon-dog.jpg', label: '신상 벌룬독 아트토이 드로잉' },
   { src: '/images/drawing-starry-night.jpg', label: '오일 파스텔 별밤' },
   { src: '/images/drawing-mini-art.jpg', label: '미니 드로잉' },
   { src: '/images/drawing-nature-class.jpg', label: '자연 클래스 — 화산석 화분에 식물 심기' },

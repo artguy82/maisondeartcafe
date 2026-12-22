@@ -372,6 +372,9 @@ from (values
   ('drawing', 'healing', '베어브릭 아트토이 드로잉',
    '나만의 취향으로 꾸미는 베어브릭 아트토이 드로잉 · 기본 32,000원 / 대형 44,000원 · 1인 1작업, 단계별 진행으로 키즈·키덜트·초보자도 가능',
    '32,000원~', '', '/images/drawing-bear-painting.jpg', true, false, 140),
+  ('drawing', 'healing', '벌룬독 아트토이 드로잉',
+   '나만의 취향과 패턴으로 꾸미는 신상 벌룬독 아트토이 드로잉 · 1인 1작업',
+   '38,000원', '신상', '/images/drawing-balloon-dog.jpg', true, false, 145),
   ('drawing', 'healing', '오일 파스텔 드로잉',
    '부드러운 오일파스텔로 그리는 나만의 감성 일러스트 · 소 30,000원 / 대 35,000원',
    '30,000원~', '', '/images/drawing-starry-night.jpg', true, false, 150),
@@ -497,5 +500,5 @@ create policy "menu-images: owner delete"
 --  5) 확인용 (선택)
 -- ═══════════════════════════════════════════════════════════════════
 -- select category, group_key, count(*) as n from public.menu_items group by 1, 2 order by 1, 2;
--- → brunch: plate 3 / rice 5 / pizza 6 / pasta 3 / dessert 4 / coffee 36, drawing: healing 6 / oneday 4 / special 5,
---    promotion: exhibition 1 / event 6 — 합계 79행이면 정상.
+-- → brunch: plate 3 / rice 5 / pizza 6 / pasta 3 / dessert 4 / coffee 36, drawing: healing 7 / oneday 4 / special 5,
+--    promotion: exhibition 1 / event 6 — 합계 80행이면 정상.
