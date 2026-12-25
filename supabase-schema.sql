@@ -408,9 +408,9 @@ from (values
   ('drawing', 'special', '단체 체험 · 비전 드로잉',
    '학교·기관·모임·워크숍을 위한 맞춤 단체 체험 · 브런치와 드로잉 연계 가능 · 카페 앞 전용 무료 주차장 · 견적서 발급 가능',
    '단체 문의', '단체 문의', '/images/group-portrait-class.jpg', true, false, 250),
-  ('promotion', 'exhibition', '포유회 작품전 — 찰나의 순간, 영원의 기록',
-   '메종디아트 카페에서 열리는 월별 무료전시 · 11월 전시회는 ‘포유회 작품전 — 찰나의 순간, 영원의 기록’입니다.',
-   '', '11월 무료전시', '/images/exhibit-poster.jpg', true, false, 10),
+  ('promotion', 'exhibition', '메종디아트 드로잉 작품전 — 12월 기획전',
+   '2026년 한 해를 마무리하며, 메종디아트의 드로잉 작품들을 만나실 수 있습니다 · 그림으로 채워진 공간에서 잠시 쉬어가 보세요 · 직접 체험할 수 있는 다양한 장르의 드로잉 작품도 함께 즐겨 보세요.',
+   '', '12월 무료전시', '/images/exhibit-poster-2026-12.jpg', true, false, 10),
   ('promotion', 'event', '브런치·음료 주문 시 미니드로잉 무료 체험',
    '브런치 or 음료 주문 시 1메뉴당 미니드로잉 무료체험 · 맛있는 브런치와 함께 나만의 작은 그림을 그려보세요.',
    '', '이벤트', '/images/event-mini-drawing.jpg', true, false, 10),
@@ -438,9 +438,9 @@ insert into public.menu_items
   (category, group_key, title, description, price_text, tag, image_url, is_visible, is_sample, sort_order)
 select v.category, v.group_key, v.title, v.description, v.price_text, v.tag, v.image_url, v.is_visible, v.is_sample, v.sort_order
 from (values
-  ('promotion', 'exhibition', '포유회 작품전 — 찰나의 순간, 영원의 기록',
-   '메종디아트 카페에서 열리는 월별 무료전시 · 11월 전시회는 ‘포유회 작품전 — 찰나의 순간, 영원의 기록’입니다.',
-   '', '11월 무료전시', '/images/exhibit-poster.jpg', true, false, 10),
+  ('promotion', 'exhibition', '메종디아트 드로잉 작품전 — 12월 기획전',
+   '2026년 한 해를 마무리하며, 메종디아트의 드로잉 작품들을 만나실 수 있습니다 · 그림으로 채워진 공간에서 잠시 쉬어가 보세요 · 직접 체험할 수 있는 다양한 장르의 드로잉 작품도 함께 즐겨 보세요.',
+   '', '12월 무료전시', '/images/exhibit-poster-2026-12.jpg', true, false, 10),
   ('promotion', 'event', '브런치·음료 주문 시 미니드로잉 무료 체험',
    '브런치 or 음료 주문 시 1메뉴당 미니드로잉 무료체험 · 맛있는 브런치와 함께 나만의 작은 그림을 그려보세요.',
    '', '이벤트', '/images/event-mini-drawing.jpg', true, false, 10),

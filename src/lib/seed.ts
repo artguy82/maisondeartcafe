@@ -1023,11 +1023,11 @@ export const SEED_ITEMS: MenuItem[] = [
     id: 'seed-promotion-1',
     category: 'promotion',
     group_key: 'exhibition',
-    title: '포유회 작품전 — 찰나의 순간, 영원의 기록',
-    description: '메종디아트 카페에서 열리는 월별 무료전시 · 11월 전시회는 ‘포유회 작품전 — 찰나의 순간, 영원의 기록’입니다.',
+    title: '메종디아트 드로잉 작품전 — 12월 기획전',
+    description: '2026년 한 해를 마무리하며, 메종디아트의 드로잉 작품들을 만나실 수 있습니다 · 그림으로 채워진 공간에서 잠시 쉬어가 보세요 · 직접 체험할 수 있는 다양한 장르의 드로잉 작품도 함께 즐겨 보세요.',
     price_text: '',
-    tag: '11월 무료전시',
-    image_url: '/images/exhibit-poster.jpg',
+    tag: '12월 무료전시',
+    image_url: '/images/exhibit-poster-2026-12.jpg',
     is_visible: true,
     is_sample: false,
     sort_order: 10,
@@ -1180,8 +1180,9 @@ export const GALLERY: {
   ],
 };
 
-/** 관리자 편집 시트의 이미지 선택 목록 — public/images/ 의 실제 사진 59장 */
+/** 관리자 편집 시트의 이미지 선택 목록 — public/images/ 의 실제 사진 60장 */
 export const IMAGE_LIBRARY: { src: string; label: string }[] = [
+  { src: '/images/exhibit-poster-2026-12.jpg', label: '메종디아트 드로잉 작품전 — 12월 기획전 전시 포스터' },
   { src: '/images/exhibit-poster.jpg', label: '포유회 작품전 — 찰나의 순간, 영원의 기록 전시 포스터' },
   { src: '/images/event-mini-drawing.jpg', label: '브런치·음료 주문 시 미니드로잉 무료 체험' },
   { src: '/images/event-review-mini-drawing.jpg', label: '네이버 영수증 리뷰 — 미니 드로잉 무료 체험' },
