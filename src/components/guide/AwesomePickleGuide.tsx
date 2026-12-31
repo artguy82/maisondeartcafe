@@ -409,6 +409,13 @@ export default function AwesomePickleGuide() {
       </header>
 
       <main className={s.main}>
+        {/* 전체 DM 가이드로 돌아가기 */}
+        <nav className={s.crumb} aria-label="가이드 목록">
+          <a className={s.crumbLink} href="/guide">
+            <span aria-hidden="true">←</span> 전체 DM 가이드
+          </a>
+        </nav>
+
         {/* 히어로 */}
         <section className={s.hero} aria-labelledby="guide-title">
           <p className={s.heroBadge}>
@@ -722,6 +729,9 @@ export default function AwesomePickleGuide() {
             <p className={s.footTitle}>원문과 더 볼 거리</p>
           </div>
           <div className={s.footLinks}>
+            <a className={s.footLink} href="/guide">
+              ← 전체 DM 가이드
+            </a>
             <a
               className={`${s.footLink} ${s.footLinkPrimary}`}
               href={ORIGIN_URL}

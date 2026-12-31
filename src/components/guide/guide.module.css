@@ -121,6 +121,34 @@
   box-sizing: border-box;
 }
 
+/* ── 전체 DM 가이드 뒤로가기 링크 (/guide 허브) ──────────── */
+.crumb {
+  display: flex;
+}
+.crumbLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--g-mint-line);
+  background: #fff;
+  color: var(--g-green);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+.crumbLink:hover {
+  background: var(--g-mint);
+}
+.crumbLink:focus-visible {
+  outline: 3px solid var(--g-green-bright);
+  outline-offset: 2px;
+}
+
 /* ── 히어로 ──────────────────────────────────────────────── */
 .hero {
   position: relative;
@@ -1026,7 +1054,8 @@
   .toast,
   .recipeInner,
   .pickLink,
-  .footLink {
+  .footLink,
+  .crumbLink {
     transition: none;
   }
 }
