@@ -173,7 +173,7 @@ export function badgesOf(p: Post, today: string = kstToday(), isBest?: boolean):
     badges.push({ kind: 'updated', label: '업데이트', sr: `최근 ${NEW_WINDOW_DAYS}일 안에 업데이트한 글` });
   }
   const best = typeof isBest === 'boolean' ? isBest : Boolean(p.featured);
-  if (best) badges.push({ kind: 'best', label: 'BEST', sr: '주간 베스트 TOP 50 (최근 7일 반응 점수)' });
+  if (best) badges.push({ kind: 'best', label: 'BEST', sr: '주간 베스트 TOP 50 · 최근 7일 반응 점수' });
   return badges.slice(0, 2);
 }
 
