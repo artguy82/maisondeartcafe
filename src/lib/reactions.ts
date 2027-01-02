@@ -76,14 +76,14 @@ export function toggleLike(slug: string): ReactionState {
 /** 공유 기록 — 이미 공유한 적이 있으면 카운트를 올리지 않고 그대로 1 유지 */
 export function markShared(slug: string): ReactionState {
   const cur = readReaction(slug);
-  if (cur.shared) return cur;
+  // 이미 1이어도 정규화된 형식으로 다시 씁니다(카운트는 1 그대로).
+  // 예전 숫자 형식(shares 등)이 남아 있던 값도 이때 새 형식으로 정리됩니다.
   return writeReaction(slug, { ...cur, shared: true });
 }
 
 /** 클립보드 저장 기록 — 이미 저장한 적이 있으면 카운트를 올리지 않고 그대로 1 유지 */
 export function markCopied(slug: string): ReactionState {
   const cur = readReaction(slug);
-  if (cur.copied) return cur;
   return writeReaction(slug, { ...cur, copied: true });
 }
 
