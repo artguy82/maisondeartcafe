@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { copyText, selectElementText } from '@/lib/clipboard';
+import PostActions from '@/components/playground/PostActions';
 import s from './guide.module.css';
 
 const ORIGIN_URL = 'https://github.com/beamonic/awesome-pickle';
@@ -412,7 +413,7 @@ export default function AwesomePickleGuide() {
         {/* 전체 DM 가이드로 돌아가기 */}
         <nav className={s.crumb} aria-label="가이드 목록">
           <a className={s.crumbLink} href="/guide">
-            <span aria-hidden="true">←</span> 전체 DM 가이드
+            <span aria-hidden="true">←</span> AI 상상 놀이터
           </a>
         </nav>
 
@@ -453,6 +454,14 @@ export default function AwesomePickleGuide() {
             </a>
           </nav>
         </section>
+
+        {/* 게시물 반응 — 좋아요 · 공유 · 클립보드 저장 (메인 카드 통계와 즉시 동기화) */}
+        <PostActions
+          slug="awesome-pickle"
+          path="/guide/awesome-pickle"
+          tone="green"
+          title="어썸피클 한국어 가이드"
+        />
 
         {/* 1. 10초 시작 */}
         <section id="start" className={s.card} aria-labelledby="start-title">
@@ -730,7 +739,7 @@ export default function AwesomePickleGuide() {
           </div>
           <div className={s.footLinks}>
             <a className={s.footLink} href="/guide">
-              ← 전체 DM 가이드
+              ← AI 상상 놀이터 전체 게시물
             </a>
             <a
               className={`${s.footLink} ${s.footLinkPrimary}`}
