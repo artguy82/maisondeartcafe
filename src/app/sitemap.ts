@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE}/`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     { url: PLAYGROUND.url, lastModified: siteUpdated, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${SITE}/guide/best`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
     ...published.map((p) => ({
       url: SITE + postPath(p),
       lastModified: new Date(`${p.updatedAt ?? p.publishedAt ?? latest ?? '2026-12-31'}T00:00:00+09:00`),

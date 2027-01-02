@@ -1795,3 +1795,352 @@
     transform: none;
   }
 }
+
+/* ── 주간 베스트 — 허브 섹션 머리 ───────────────────────────── */
+.bestHead {
+  align-items: center;
+}
+.bestStamp {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bestMore {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: var(--pg-violet-deep);
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bestMore:hover {
+  text-decoration: underline;
+}
+.bestNote {
+  margin: -4px 0 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--pg-border-2);
+  border-radius: 10px;
+  background: var(--pg-fill);
+  color: #45415c;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* ── 주간 베스트 TOP 50 페이지 ──────────────────────────────── */
+.bestHero {
+  margin: 4px 0 18px;
+  padding: 20px 20px 16px;
+  border: 1px solid var(--pg-border);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #faf8ff, #fff);
+}
+.bestKicker {
+  margin: 0 0 6px;
+  color: var(--pg-violet-deep);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.bestTitle {
+  margin: 0 0 8px;
+  color: var(--pg-ink);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.bestSub {
+  margin: 0 0 6px;
+  color: #45415c;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.bestStamp {
+  margin: 0 0 4px;
+}
+.bestHero .bestStamp {
+  margin: 0 0 4px;
+  white-space: normal;
+}
+.bestHero .bestStamp b {
+  color: #2d2a3a;
+  font-weight: 800;
+}
+.bestBackTop {
+  margin: 10px 0 0;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  color: var(--pg-violet-deep);
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.backLink:hover {
+  text-decoration: underline;
+}
+.bestList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bestItem {
+  display: grid;
+  grid-template-columns: 44px 148px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--pg-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(40, 24, 80, 0.05), 0 4px 14px -8px rgba(40, 24, 80, 0.16);
+}
+.bestRank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--pg-fill);
+  color: #45415c;
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.bestRankTop {
+  background: #1f1b2e;
+  color: #fbbf24;
+}
+.bestThumb {
+  display: block;
+  width: 148px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #edeaf6;
+}
+.bestThumbImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bestThumbFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.bestBody {
+  min-width: 0;
+}
+.bestMetaTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 3px;
+}
+.bestCat {
+  font-size: 12px;
+  font-weight: 800;
+}
+.bestDate {
+  color: var(--pg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bestItemTitle {
+  margin: 0 0 4px;
+  color: var(--pg-ink);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.bestItemTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+.bestItemTitle a:hover {
+  color: var(--pg-violet-deep);
+  text-decoration: underline;
+}
+.bestExcerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 8px;
+  color: var(--pg-excerpt);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.bestCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.bestCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--pg-fill);
+  font-size: 12px;
+}
+.bestCount dt {
+  color: var(--pg-muted);
+  font-weight: 700;
+}
+.bestCount dd {
+  margin: 0;
+  color: #2d2a3a;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.bestScore {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 78px;
+  padding-left: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bestScoreLabel {
+  color: var(--pg-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bestScoreNum {
+  color: var(--pg-violet-deep);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.bestScoreUnit {
+  color: var(--pg-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.bestAbout {
+  margin: 26px 0 8px;
+  padding: 20px 22px;
+  border: 1px solid var(--pg-border);
+  border-radius: 16px;
+  background: #faf9fd;
+}
+.bestAbout p {
+  margin: 0 0 8px;
+  color: #45415c;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.bestAbout p:last-child {
+  margin-bottom: 0;
+}
+.bestAbout b {
+  color: var(--pg-ink);
+}
+
+@media (max-width: 720px) {
+  .bestHead {
+    align-items: baseline;
+  }
+  .bestHead .bestMore {
+    margin-left: 0;
+  }
+  .bestHead .bestStamp {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .bestNote {
+    margin-top: 0;
+  }
+  .bestHero {
+    padding: 16px 14px 14px;
+  }
+  .bestTitle {
+    font-size: 22px;
+  }
+  .bestSub {
+    font-size: 12.5px;
+  }
+  .bestItem {
+    grid-template-columns: 32px 88px minmax(0, 1fr);
+    grid-template-areas:
+      'rank thumb body'
+      'rank thumb score';
+    align-items: start;
+    gap: 6px 10px;
+    padding: 12px 10px;
+  }
+  .bestRank {
+    grid-area: rank;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+  .bestThumb {
+    grid-area: thumb;
+    width: 88px;
+  }
+  .bestBody {
+    grid-area: body;
+  }
+  .bestScore {
+    grid-area: score;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    padding-left: 0;
+  }
+  .bestScoreNum {
+    font-size: 19px;
+  }
+  .bestExcerpt {
+    display: none;
+  }
+  .bestItemTitle {
+    font-size: 14.5px;
+  }
+  .bestCounts {
+    gap: 4px;
+  }
+  .bestCount {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+  .bestAbout {
+    padding: 18px 16px;
+  }
+}

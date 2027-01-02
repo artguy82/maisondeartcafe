@@ -10,6 +10,7 @@
  *    (브라우저 localStorage 에 실제로 기록된 값만 카드에 표시).
  * ──────────────────────────────────────────────────────────────────────────
  */
+import type { BestCounts } from '@/lib/best-ranking';
 import { GUIDES } from './guides';
 import { CATEGORIES, categoryOf } from './playground';
 
@@ -56,7 +57,9 @@ export type Post = {
 };
 
 export type PostBadge = { kind: 'new' | 'updated' | 'best'; label: string; sr: string };
-export type CardPost = Post & { badges: PostBadge[]; categoryLabel: string };
+/** 카드에 함께 넘기는 주간 베스트 수치 (최근 7일) */
+export type CardStats = BestCounts & { score: number; rank: number };
+export type CardPost = Post & { badges: PostBadge[]; categoryLabel: string; stats?: CardStats };
 
 /** '신규'·'업데이트' 라벨이 유지되는 기간(일) */
 export const NEW_WINDOW_DAYS = 14;
@@ -157,20 +160,34 @@ function withinDays(date: string | undefined, days: number, today: string): bool
   return diff >= 0 && diff <= (days - 1) * 86400000;
 }
 
-/** 카드 라벨 — 최대 2개 (NEW/업데이트 + BEST) */
-export function badgesOf(p: Post, today: string = kstToday()): PostBadge[] {
+/**
+ * 카드 라벨 — 최대 2개 (NEW/업데이트 + BEST)
+ *  · BEST 는 주간 베스트 TOP 50 자동 순위로 결정합니다(호출부가 isBest 전달).
+ *  · isBest 를 넘기지 않은 곳(폴백·관련 글 등)에서만 예전처럼 편집자 추천(featured)을 사용.
+ */
+export function badgesOf(p: Post, today: string = kstToday(), isBest?: boolean): PostBadge[] {
   const badges: PostBadge[] = [];
   if (withinDays(p.publishedAt, NEW_WINDOW_DAYS, today)) {
     badges.push({ kind: 'new', label: 'NEW', sr: `최근 ${NEW_WINDOW_DAYS}일 안에 공개한 글` });
   } else if (withinDays(p.updatedAt, NEW_WINDOW_DAYS, today) && p.updatedAt !== p.publishedAt) {
     badges.push({ kind: 'updated', label: '업데이트', sr: `최근 ${NEW_WINDOW_DAYS}일 안에 업데이트한 글` });
   }
-  if (p.featured) badges.push({ kind: 'best', label: 'BEST', sr: '편집자 추천' });
+  const best = typeof isBest === 'boolean' ? isBest : Boolean(p.featured);
+  if (best) badges.push({ kind: 'best', label: 'BEST', sr: '주간 베스트 TOP 50 (최근 7일 반응 점수)' });
   return badges.slice(0, 2);
 }
 
-export function toCardPost(p: Post, today?: string): CardPost {
-  return { ...p, badges: badgesOf(p, today), categoryLabel: categoryOf(p.category).label };
+export function toCardPost(
+  p: Post,
+  today?: string,
+  opts?: { best?: boolean; stats?: CardStats },
+): CardPost {
+  return {
+    ...p,
+    badges: badgesOf(p, today, opts?.best),
+    categoryLabel: categoryOf(p.category).label,
+    ...(opts?.stats ? { stats: opts.stats } : {}),
+  };
 }
 
 /** 검색 색인 — 제목 · 요약(본문요약) · 태그 · 키워드 · 카테고리 · 본문 글자 */

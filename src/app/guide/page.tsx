@@ -4,9 +4,14 @@ import { Footer, JsonLd } from '@/components/playground/parts';
 import s from '@/components/playground/playground.module.css';
 import { PLAYGROUND, SITE } from '@/data/playground';
 import { getCategoryCounts, getLastUpdated, getPublishedPosts, toCardPost } from '@/data/posts';
+import { getBestBoard } from '@/lib/best-board';
+import { rankMapOf } from '@/lib/best-ranking';
 
-/** NEW·업데이트 라벨이 날짜에 따라 갱신되도록 하루 주기로 재생성 */
-export const revalidate = 86400;
+/**
+ * 주간 베스트(최근 7일 · 매시간 갱신)와 NEW/업데이트 라벨이 시간에 따라 바뀌므로
+ * 1시간(3600초) 주기로 재생성합니다.
+ */
+export const revalidate = 3600;
 
 const title = `${PLAYGROUND.name} — AI 도구·콘텐츠·자동화 정보`;
 const ogImage = '/images/playground/awesome-pickle-og.jpg';
@@ -38,9 +43,22 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function GuidePage() {
+export default async function GuidePage() {
   const published = getPublishedPosts();
-  const posts = published.map((p) => toCardPost(p));
+  const board = await getBestBoard(published);
+  const ranks = rankMapOf(board);
+
+  // 카드마다 주간 베스트 순위·수치와 BEST 라벨(자동)을 붙입니다.
+  // Supabase 미연결 폴백(source='fallback')에서만 예전 featured 로 BEST 를 유지합니다.
+  const posts = published.map((p) => {
+    const hit = ranks.get(p.slug);
+    const stats = hit
+      ? { ...hit.counts, score: hit.score, rank: hit.rank }
+      : { views: 0, likes: 0, shares: 0, copies: 0, score: 0, rank: 0 };
+    const best = board.source === 'supabase' ? Boolean(hit) : Boolean(p.featured);
+    return toCardPost(p, undefined, { best, stats });
+  });
+
   const counts = getCategoryCounts();
   const lastUpdated = getLastUpdated();
 
@@ -70,7 +88,13 @@ export default function GuidePage() {
     <div className={s.page}>
       <JsonLd data={jsonLd} />
       <div className={s.sheet}>
-        <Hub posts={posts} total={published.length} counts={counts} lastUpdated={lastUpdated} />
+        <Hub
+          posts={posts}
+          total={published.length}
+          counts={counts}
+          lastUpdated={lastUpdated}
+          bestBoard={board}
+        />
         <Footer />
       </div>
     </div>

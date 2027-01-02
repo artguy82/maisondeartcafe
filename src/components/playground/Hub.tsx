@@ -31,6 +31,11 @@ import {
   sharesOf,
   type ReactionMap,
 } from '@/lib/reactions';
+import {
+  BEST_TOP_PREVIEW,
+  formatKstDateTime,
+  type BestBoard,
+} from '@/lib/best-ranking';
 import Card from './Card';
 import {
   CategoryGlyph,
@@ -40,6 +45,7 @@ import {
   PlaygroundMark,
   SearchIcon,
 } from './icons';
+
 import s from './playground.module.css';
 import { useReactionMap } from './useReactions';
 
@@ -53,6 +59,12 @@ const SORTS: { value: SortKey; label: string }[] = [
 const PAGE_SIZE = 12;
 
 function score(post: CardPost, kind: Exclude<SortKey, 'latest'>, map: ReactionMap): number {
+  // 서버 집계(최근 7일)가 있으면 그 수치로 정렬하고, 없을 때만 이 브라우저의 기록으로 정렬
+  if (post.stats) {
+    if (kind === 'likes') return post.stats.likes;
+    if (kind === 'shares') return post.stats.shares;
+    return post.stats.copies;
+  }
   const r = map[post.slug] ?? EMPTY_REACTION;
   if (kind === 'likes') return likesOf(r);
   if (kind === 'shares') return sharesOf(r);
@@ -72,11 +84,14 @@ export default function Hub({
   total,
   counts,
   lastUpdated,
+  bestBoard,
 }: {
   posts: CardPost[];
   total: number;
   counts: { id: string; label: string; count: number; all?: boolean }[];
   lastUpdated?: string;
+  /** 최근 7일 주간 베스트 보드 (서버 계산 · 매시간 갱신) */
+  bestBoard: BestBoard;
 }) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
@@ -161,7 +176,10 @@ export default function Hub({
   };
 
   const norm = normalizeQuery(q);
-  const hasReactions = reactionTotal(reactions) > 0;
+  const hasStats = posts.some(
+    (p) => Boolean(p.stats && p.stats.likes + p.stats.shares + p.stats.copies > 0),
+  );
+  const hasReactions = reactionTotal(reactions) > 0 || hasStats;
   const effectiveSort: SortKey = sort !== 'latest' && !hasReactions ? 'latest' : sort;
 
   const list = useMemo(() => {
@@ -176,16 +194,20 @@ export default function Hub({
     });
   }, [posts, cat, q, indexes, effectiveSort, reactions]);
 
+  const postBySlug = useMemo(() => new Map(posts.map((p) => [p.slug, p])), [posts]);
+  // 주간 베스트 TOP 5 — 실제 발행 게시물만(가짜 글·가짜 순위 없음). 검색 중에는 숨김.
   const best = useMemo(
     () =>
-      posts
-        .filter((p) => p.featured && (!cat || p.category === cat))
-        .sort((a, b) => (a.bestRank ?? 0) - (b.bestRank ?? 0) || (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')),
-    [posts, cat],
+      bestBoard.items
+        .map((it) => postBySlug.get(it.slug))
+        .filter((p): p is CardPost => Boolean(p))
+        .filter((p) => !cat || p.category === cat),
+    [bestBoard, postBySlug, cat],
   );
-  const showBest = best.length > 0 && !norm;
+  const bestTop = best.slice(0, BEST_TOP_PREVIEW);
+  const showBest = bestTop.length > 0 && !norm;
 
-  const heroPost = best[0] ?? posts[0];
+  const heroPost = bestTop[0] ?? posts[0];
   const visible = list.slice(0, pages * PAGE_SIZE);
   const remaining = list.length - visible.length;
   const activeCat = cat ? categoryOf(cat) : ALL_CATEGORY;
@@ -329,20 +351,32 @@ export default function Hub({
 
         <AdSlot slot="top" />
 
-        {/* ── 베스트 게시물 ─────────────────────────── */}
+        {/* ── 주간 베스트 TOP 5 (최근 7일 · 매시간 갱신) ─── */}
         {showBest && (
-          <section className={s.section} aria-labelledby="best-title">
-            <div className={s.secHead}>
+          <section className={s.section} aria-labelledby="best-title" data-best-section>
+            <div className={`${s.secHead} ${s.bestHead}`}>
               <h2 id="best-title" className={s.secTitle}>
                 <span className={s.secIcon} aria-hidden="true">
                   <FlameIcon size={19} />
                 </span>
-                베스트 게시물
+                주간 베스트
               </h2>
-              <p className={s.secSub}>편집자가 먼저 골라 둔 글</p>
+              <p className={s.secSub}>최근 7일 기준 · 매시간 갱신</p>
+              <span className={s.bestStamp} data-best-updated={bestBoard.updatedAt}>
+                마지막 갱신 {formatKstDateTime(bestBoard.updatedAt)} (KST)
+              </span>
+              <a className={s.bestMore} href="/guide/best" data-best-more>
+                더보기 <span aria-hidden="true">→</span>
+                <span className={s.srOnly}> 주간 베스트 TOP 50 전체 보기</span>
+              </a>
             </div>
+            {bestBoard.source === 'fallback' && (
+              <p className={s.bestNote} role="status">
+                자동 집계 연결 전이에요 — 지금은 실제 발행 게시물을 점수 0 기준 최신순으로 보여드려요.
+              </p>
+            )}
             <div className={s.grid}>
-              {best.map((p) => (
+              {bestTop.map((p) => (
                 <Card key={p.slug} post={p} />
               ))}
             </div>
@@ -431,8 +465,8 @@ export default function Hub({
 
           {sort !== 'latest' && !hasReactions && (
             <p className={s.sortNote} role="status">
-              아직 반응 기록이 없어 최신순으로 보여드려요. 게시물 상세에서 좋아요·공유·클립보드 저장을 누르면
-              그 기록으로 정렬할 수 있어요.
+              아직 집계된 반응이 없어 최신순으로 보여드려요. 게시물 상세에서 좋아요·공유·클립보드 저장을 누르면
+              최근 7일 집계에 반영돼요.
             </p>
           )}
           {q && (
@@ -477,12 +511,14 @@ export default function Hub({
           <p>
             「AI 상상 놀이터」는 AI 도구와 스킬, 콘텐츠 제작, 부업과 업무 자동화에 관한 정보를 1인 사업자와
             크리에이터가 바로 따라 할 수 있게 정리하는 메종디아트의 정보 미디어입니다. 모든 게시물은 실제로
-            써 보고 확인한 내용을 기준으로 쓰며, 화면에 보이는 좋아요·공유·클립보드 저장 수치는 방문자의
-            브라우저에 기록된 실제 값만 표시합니다.
+            써 보고 확인한 내용을 기준으로 쓰며, 화면에 보이는 조회·좋아요·공유·클립보드 저장 수치는 방문자의
+            반응을 익명으로 집계한 실제 값입니다.
           </p>
           <p>
-            좋아요, 공유, 클립보드 저장은 각 게시물의 상세 페이지에서 누를 수 있고, 여기 메인 카드의 통계
-            수치에 바로 반영됩니다. 아직 반응 기록이 없는 게시물은 0으로 표시됩니다.
+            조회·좋아요·공유·클립보드 저장은 최근 7일 기준으로 집계되어 <b>주간 베스트</b>(공유×5 · 복사×3 ·
+            좋아요×2 · 조회×0.2) 순위에 반영됩니다. 같은 방문자의 조회는 하루 1회, 좋아요는 토글, 공유·
+            클립보드 저장은 최초 1회만 집계하며, IP·이메일 같은 개인정보는 저장하지 않습니다. 아직 반응이
+            없는 게시물은 0으로 표시됩니다.
           </p>
         </section>
       </main>

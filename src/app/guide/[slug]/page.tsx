@@ -16,11 +16,14 @@ import {
   type Post,
   type PostBlock,
 } from '@/data/posts';
+import { getBestBoard } from '@/lib/best-board';
+import { rankMapOf } from '@/lib/best-ranking';
 
 type Props = { params: { slug: string } };
 
 export const dynamicParams = false;
-export const revalidate = 86400;
+/** 주간 베스트 BEST 라벨·관련 글 수치가 매시간 갱신되도록 1시간 주기 */
+export const revalidate = 3600;
 
 /** 본문(body)이 있는 발행 게시물만 상세 템플릿으로 생성 (전용 페이지가 있는 글은 href 우선) */
 const bodyPosts = (): Post[] => getPublishedPosts().filter((p) => p.body && p.body.length > 0);
@@ -116,7 +119,7 @@ function Block({ b }: { b: PostBlock }) {
   }
 }
 
-export default function PostPage({ params }: Props) {
+export default async function PostPage({ params }: Props) {
   const lists = getPublishedPosts();
   const p = lists.find((x) => x.slug === params.slug && x.body && x.body.length > 0);
   if (!p || !p.body) notFound();
@@ -125,7 +128,17 @@ export default function PostPage({ params }: Props) {
   const url = SITE + postPath(p);
   const heads = p.body.filter((b): b is Extract<PostBlock, { type: 'h2' }> => b.type === 'h2');
   const midId = heads[1]?.id;
-  const related = getRelatedPosts(p).map((r) => toCardPost(r));
+  const board = await getBestBoard(lists);
+  const ranks = rankMapOf(board);
+  const related = getRelatedPosts(p).map((r) => {
+    const hit = ranks.get(r.slug);
+    return toCardPost(r, undefined, {
+      best: board.source === 'supabase' ? Boolean(hit) : Boolean(r.featured),
+      stats: hit
+        ? { ...hit.counts, score: hit.score, rank: hit.rank }
+        : { views: 0, likes: 0, shares: 0, copies: 0, score: 0, rank: 0 },
+    });
+  });
   const crumbs: [string, string][] = [
     ['메종디아트', SITE],
     [PLAYGROUND.shortName, PLAYGROUND.url],

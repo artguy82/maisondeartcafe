@@ -124,6 +124,7 @@ export function Footer() {
           <p className={s.footH}>둘러보기</p>
           <a href="/">메종디아트카페 홈</a>
           <a href="/guide">전체 게시물</a>
+          <a href="/guide/best">주간 베스트 TOP 50</a>
           <a href="/guide/awesome-pickle">어썸피클 한국어 가이드</a>
           <a href="/privacy">개인정보처리방침</a>
           <a href="/data-deletion">데이터 삭제 안내</a>
@@ -141,8 +142,9 @@ export function Footer() {
       </div>
 
       <p className={s.footNotice}>
-        광고·제휴 상품이 포함된 글은 본문에 그 사실을 밝힙니다. 좋아요·공유·클립보드 저장 수치는 방문자
-        브라우저에만 저장되는 실제 기록이며 서버로 전송하지 않습니다.
+        광고·제휴 상품이 포함된 글은 본문에 그 사실을 밝힙니다. 조회·좋아요·공유·클립보드 저장 수치는 익명
+        방문자 기준으로 중복 없이 집계된 실제 값이며(최근 7일 · 매시간 갱신 주간 베스트에 반영), IP·이메일
+        같은 개인정보는 저장하지 않습니다.
       </p>
       <p className={s.footCopy}>© 2027 {BUSINESS.nameKo} · {BUSINESS.brandEn}. All rights reserved.</p>
     </footer>
