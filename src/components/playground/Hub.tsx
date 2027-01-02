@@ -24,7 +24,13 @@ import {
   searchIndex,
   type CardPost,
 } from '@/data/posts';
-import { EMPTY_REACTION, likesOf, type ReactionMap } from '@/lib/reactions';
+import {
+  copiesOf,
+  EMPTY_REACTION,
+  likesOf,
+  sharesOf,
+  type ReactionMap,
+} from '@/lib/reactions';
 import Card from './Card';
 import {
   CategoryGlyph,
@@ -49,12 +55,12 @@ const PAGE_SIZE = 12;
 function score(post: CardPost, kind: Exclude<SortKey, 'latest'>, map: ReactionMap): number {
   const r = map[post.slug] ?? EMPTY_REACTION;
   if (kind === 'likes') return likesOf(r);
-  if (kind === 'shares') return r.shares;
-  return r.copies;
+  if (kind === 'shares') return sharesOf(r);
+  return copiesOf(r);
 }
 
 function reactionTotal(map: ReactionMap): number {
-  return Object.values(map).reduce((n, r) => n + likesOf(r) + r.shares + r.copies, 0);
+  return Object.values(map).reduce((n, r) => n + likesOf(r) + sharesOf(r) + copiesOf(r), 0);
 }
 
 function formatDay(d?: string): string {

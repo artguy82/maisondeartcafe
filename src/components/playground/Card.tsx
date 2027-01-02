@@ -10,7 +10,7 @@
  */
 import { categoryOf } from '@/data/playground';
 import { postPath, type CardPost } from '@/data/posts';
-import { EMPTY_REACTION, likesOf, formatCount } from '@/lib/reactions';
+import { EMPTY_REACTION, copiesOf, likesOf, sharesOf, formatCount } from '@/lib/reactions';
 import { CategoryGlyph, ClipboardIcon, ClockIcon, HeartIcon, ShareIcon, StarIcon } from './icons';
 import s from './playground.module.css';
 import { useReactionMap } from './useReactions';
@@ -26,6 +26,8 @@ export default function Card({ post }: { post: CardPost }) {
   const reactions = useReactionMap();
   const r = reactions[post.slug] ?? EMPTY_REACTION;
   const likes = likesOf(r);
+  const shares = sharesOf(r);
+  const copies = copiesOf(r);
   const best = post.badges.find((b) => b.kind === 'best');
   const fresh = post.badges.find((b) => b.kind !== 'best');
   const tags = (post.tags ?? []).slice(0, 2);
@@ -112,7 +114,7 @@ export default function Card({ post }: { post: CardPost }) {
       <div
         className={s.stats}
         role="group"
-        aria-label={`좋아요 ${likes}, 공유 ${r.shares}, 클립보드 저장 ${r.copies}`}
+        aria-label={`좋아요 ${likes}, 공유 ${shares}, 클립보드 저장 ${copies}`}
       >
         <span className={s.stat} data-kind="like" data-on={r.liked ? '1' : undefined} title="좋아요">
           <HeartIcon size={13} filled={r.liked} />
@@ -121,12 +123,12 @@ export default function Card({ post }: { post: CardPost }) {
         </span>
         <span className={s.stat} data-kind="share" title="공유">
           <ShareIcon size={13} />
-          <span className={s.statNum}>{formatCount(r.shares)}</span>
+          <span className={s.statNum}>{formatCount(shares)}</span>
           <span className={s.srOnly}> 공유</span>
         </span>
         <span className={s.stat} data-kind="copy" title="클립보드 저장">
           <ClipboardIcon size={13} />
-          <span className={s.statNum}>{formatCount(r.copies)}</span>
+          <span className={s.statNum}>{formatCount(copies)}</span>
           <span className={s.srOnly}> 클립보드 저장</span>
         </span>
       </div>
